@@ -194,6 +194,8 @@ EXEC sp_rename
 
 EXEC sp_help DotorsWorkingHours;
 
+ALTER TABLE Patients ALTER COLUMN contact VARCHAR(20);
+
 
 
 
