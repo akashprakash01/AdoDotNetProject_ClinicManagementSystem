@@ -1,0 +1,5 @@
+used phone number validation regex from this site
+https://www.geeksforgeeks.org/dsa/validate-phone-numbers-with-country-code-extension-using-regular-expression/
+
+data yyyy-mm-dd regex from
+regex101.com
