@@ -17,7 +17,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 0,
           "Children": [
             {
               "$type": "Document",
@@ -27,7 +27,7 @@
               "RelativeDocumentMoniker": "ClassLibraryValidationHelper\\ValidationChecker.cs",
               "ToolTip": "E:\\Faithinfotech\\.Net\\camp4.1\\final_project\\ClassLibraryValidationHelper\\ClassLibraryValidationHelper\\ValidationChecker.cs",
               "RelativeToolTip": "ClassLibraryValidationHelper\\ValidationChecker.cs",
-              "ViewState": "AgIAABsAAAAAAAAAAAAowCsAAAANAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAADMAAABwAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-01-20T17:31:12.186Z",
               "EditorCaption": ""

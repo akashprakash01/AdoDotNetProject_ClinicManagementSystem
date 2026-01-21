@@ -166,3 +166,39 @@ CREATE TABLE PrescriptionLabTests
 EXEC sp_help Appointment;
 
 ALTER TABLE Appointment ADD allocatedTimeUpTo DATETIME2(0) NOT NULL;
+ALTER TABLE DotorsWorkingHours ADD DATE DATETIME2(0) NOT NULL;
+
+EXEC sp_help DotorsWorkingHours
+
+ALTER TABLE DotorsWorkingHours DROP COLUMN DATE;
+
+ALTER TABLE DotorsWorkingHours
+ALTER COLUMN startTime TIME(0);
+
+ALTER TABLE DotorsWorkingHours
+ALTER COLUMN endTime TIME(0);
+
+ALTER TABLE DotorsWorkingHours
+ADD isAvailableBit BIT NOT NULL DEFAULT 1;
+
+UPDATE DotorsWorkingHours
+SET isAvailableBit = 1;
+
+ALTER TABLE DotorsWorkingHours
+DROP COLUMN isAvailable;
+
+EXEC sp_rename 
+    'DotorsWorkingHours.isAvailableBit', 
+    'isAvailable', 
+    'COLUMN';
+
+EXEC sp_help DotorsWorkingHours;
+
+ALTER TABLE Patients ALTER COLUMN contact VARCHAR(20);
+
+
+
+
+
+
+

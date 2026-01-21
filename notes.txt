@@ -3,3 +3,42 @@ https://www.geeksforgeeks.org/dsa/validate-phone-numbers-with-country-code-exten
 
 data yyyy-mm-dd regex from
 regex101.com
+
+
+"^(\d{4})-(0[1-9]|1[0-2]|[1-9])-([1-9]|0[1-9]|[1-2]\d|3[0-1])$"
+
+^ asserts position at start of the string
+1st Capturing Group (\d{4})
+\d matches a digit zero through nine in any script except ideographic scripts (equivalent to \p{Nd})
+{4} matches the previous token exactly 4 times
+- matches the character - with index 4510 (2D16 or 558) literally (case sensitive)
+2nd Capturing Group (0[1-9]|1[0-2]|[1-9])
+1st Alternative 0[1-9]
+0 matches the character 0 with index 4810 (3016 or 608) literally (case sensitive)
+Match a single character present in the list below [1-9]
+1-9 matches a single character in the range between 1 (index 49) and 9 (index 57) (case sensitive)
+2nd Alternative 1[0-2]
+1 matches the character 1 with index 4910 (3116 or 618) literally (case sensitive)
+Match a single character present in the list below [0-2]
+0-2 matches a single character in the range between 0 (index 48) and 2 (index 50) (case sensitive)
+3rd Alternative [1-9]
+Match a single character present in the list below [1-9]
+1-9 matches a single character in the range between 1 (index 49) and 9 (index 57) (case sensitive)
+- matches the character - with index 4510 (2D16 or 558) literally (case sensitive)
+3rd Capturing Group ([1-9]|0[1-9]|[1-2]\d|3[0-1])
+1st Alternative [1-9]
+Match a single character present in the list below [1-9]
+1-9 matches a single character in the range between 1 (index 49) and 9 (index 57) (case sensitive)
+2nd Alternative 0[1-9]
+0 matches the character 0 with index 4810 (3016 or 608) literally (case sensitive)
+Match a single character present in the list below [1-9]
+1-9 matches a single character in the range between 1 (index 49) and 9 (index 57) (case sensitive)
+3rd Alternative [1-2]\d
+Match a single character present in the list below [1-2]
+1-2 matches a single character in the range between 1 (index 49) and 2 (index 50) (case sensitive)
+\d matches a digit zero through nine in any script except ideographic scripts (equivalent to \p{Nd})
+4th Alternative 3[0-1]
+3 matches the character 3 with index 5110 (3316 or 638) literally (case sensitive)
+Match a single character present in the list below [0-1]
+0-1 matches a single character in the range between 0 (index 48) and 1 (index 49) (case sensitive)
+$ asserts position at the end of the string, or before the line terminator right at the end of the string (if any)
