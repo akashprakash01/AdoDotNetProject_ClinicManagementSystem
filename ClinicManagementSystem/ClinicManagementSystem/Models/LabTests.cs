@@ -8,5 +8,8 @@ namespace ClinicManagementSystem.Models
 {
     public class LabTests
     {
+        public int LabTestId { get; set; }
+        public string LabTestName { get; set; }
+        public string Description { get; set; }
     }
 }
