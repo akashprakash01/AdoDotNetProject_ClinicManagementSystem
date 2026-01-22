@@ -1,0 +1,21 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build outputs
+bin/
+obj/
+
+# .NET Core
+*.dll
+*.pdb
+
+# Rider / VS Code
+.idea/
+.vscode/
+
+# Logs
+*.log
