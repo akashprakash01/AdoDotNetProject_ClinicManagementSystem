@@ -8,5 +8,7 @@ namespace ClinicManagementSystem.Models
 {
     public class WeekDays
     {
+        public int DayId { get; set; }
+        public string DayNames { get; set; }
     }
 }

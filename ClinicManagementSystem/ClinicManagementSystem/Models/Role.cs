@@ -8,5 +8,9 @@ namespace ClinicManagementSystem.Models
 {
     public class Role
     {
+        //Fields ,properties
+
+        public int RoleId {  get; set; }
+        public string RoleName { get; set; }
     }
 }

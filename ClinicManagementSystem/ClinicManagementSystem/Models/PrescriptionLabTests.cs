@@ -8,5 +8,9 @@ namespace ClinicManagementSystem.Models
 {
     public class PrescriptionLabTests
     {
+        public int PrescriptionLabTestsId { get; set; }
+        public Prescription prescription {  get; set; }
+        public LabTests labTests { get; set; }
+        public string Instructions { get; set; }
     }
 }

@@ -62,3 +62,4 @@ SELECT
     @doctorId AS DoctorId,
     @roleId AS RoleId;
 
+SELECT * FROM PatientBill
