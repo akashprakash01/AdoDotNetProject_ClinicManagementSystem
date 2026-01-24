@@ -93,6 +93,14 @@ values
 (24, 4,6,'11:00','18:00',1),
 (25, 5,6,'12:00','23:00',1)
 
+INSERT INTO DoctorsWorkingHours
+(doctorWorkingHoursId,doctorId,dayId,startTime,endTime,isAvailable)
+values
+(26, 5,7,'7:00','20:00',1),
+(27, 1,7,'8:00','21:00',1),
+(28, 3,7,'12:00','23:00',1)
+
+
 select * from DoctorsWorkingHours
 
 INSERT INTO Medicines (medicineName, description)

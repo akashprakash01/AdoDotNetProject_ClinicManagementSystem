@@ -10,7 +10,7 @@ namespace ClinicManagementSystem.Services
     public interface IReceptionistServices
     {
         Task<List<Patients>> SearchPatientsServiceAsync(string name, string contact);
-
-
+        Task<List<AvailableDoctorDto>> AvailableDoctorsServiceAsync(int dayOffset);
+        Task<DoctorAvailabilityCheck> DoctorAvailabilityCheckServiceAsync(int doctorId);
     }
 }

@@ -19,6 +19,9 @@ namespace ClinicManagementSystem.Services
             _receptionistRepository = receptionistRepository;
             
         }
+
+      
+
         public async Task<List<Patients>> SearchPatientsServiceAsync(string name, string contact)
         {
             // Business rule: at least one search criteria must be provided
@@ -28,6 +31,16 @@ namespace ClinicManagementSystem.Services
             }
 
             return await _receptionistRepository.SearchPatientsAsync(name, contact);
+        }
+
+        public async Task<List<AvailableDoctorDto>> AvailableDoctorsServiceAsync(int dayOffset)
+        {
+            return await _receptionistRepository.AvailableDoctorsAsync(dayOffset);
+        }
+
+        public async Task<DoctorAvailabilityCheck> DoctorAvailabilityCheckServiceAsync(int doctorId)
+        {
+            return await _receptionistRepository.DoctorAvailabilityCheckAsync(doctorId);
         }
 
     }
