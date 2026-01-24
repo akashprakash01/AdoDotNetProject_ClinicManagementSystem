@@ -37,5 +37,5 @@ EXEC sp_SearchPatient
     @name = 'Ramrgbesh';
 
 
-exec sp_help Patients
+exec sp_help PrescriptionMedicines
 
