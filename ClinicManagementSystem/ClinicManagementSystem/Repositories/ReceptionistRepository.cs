@@ -28,12 +28,69 @@ namespace ClinicManagementSystem.Repositories
         {
             throw new NotImplementedException();
         }
-
-        public Task<List<Doctors>> AvailableDoctorsAsync()
+        public async Task<List<AvailableDoctorDto>> AvailableDoctorsAsync(int dayOffset)
         {
-            throw new NotImplementedException();
+            //declaring list to store the details fetched from the database using AvailableDoctorDto class
+            List<AvailableDoctorDto> doctors = new();
+
+            using SqlConnection conn = ConnectionManager.OpenConnection(_connectionString);
+
+            // Creating SqlCommand for stored procedure sp_AvailableDoctors
+            using SqlCommand cmd = new SqlCommand("sp_AvailableDoctors", conn);
+
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            //passing variable to stored procedure as parameter
+            cmd.Parameters.AddWithValue("@dayOffset",dayOffset);
+
+            //execute procedure
+            using SqlDataReader reader = await cmd.ExecuteReaderAsync();
+
+            //using reader to read the returned from the database
+            while (reader.Read())
+            {
+                doctors.Add(new AvailableDoctorDto
+                {
+                    // storing each data from the database to the concurrent fields in AvailableDoctorDto class by converting it to c# datatypes
+                    DoctorId = Convert.ToInt32(reader["doctorId"]),
+                    DoctorName = reader["doctorName"].ToString(),
+                    SpecializationName = reader["specializationName"].ToString(),
+                    StartTime = (TimeSpan)reader["startTime"],
+                    EndTime = (TimeSpan)reader["endTime"]
+                });
+            }
+            //returning the patients list
+            return doctors;
         }
 
+        public async Task<DoctorAvailabilityCheck> DoctorAvailabilityCheckAsync(int doctorId)
+        {
+            using SqlConnection conn = ConnectionManager.OpenConnection(_connectionString);
+
+            using SqlCommand cmd = new SqlCommand("sp_DoctorSlotStatusToday", conn);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@doctorId", doctorId);
+
+            using SqlDataReader reader = await cmd.ExecuteReaderAsync();
+
+            DoctorAvailabilityCheck result = null;
+
+            // RESULT SET 1 (summary)
+            if (await reader.ReadAsync())
+            {
+                result = new DoctorAvailabilityCheck
+                {
+                    TotalSlotsForDay = Convert.ToInt32(reader["totalSlotsPerDay"]),
+                    BookedSlots = Convert.ToInt32(reader["bookedSlots"]),
+                    RemainingSlots = Convert.ToInt32(reader["remainingSlots"]),
+                    StatusMessage = reader["statusMessage"].ToString()
+                };
+            }
+
+
+            return result;
+        }
         public async Task<List<Patients>> SearchPatientsAsync(string name, string contact)
         {
             // Declaring a list to store fetched patient records

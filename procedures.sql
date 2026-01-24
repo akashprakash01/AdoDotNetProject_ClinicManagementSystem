@@ -22,7 +22,9 @@ BEGIN
         AND dwh.isAvailable = 1;
 END;
 
-EXEC sp_AvailableDoctors;
+EXEC sp_AvailableDoctors @dayOffset = 0;
+
+
 
 
 ----PROCEDURE TO CHECK THE AVAILABLE BOOKING SLOT
