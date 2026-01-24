@@ -37,28 +37,37 @@ namespace ClinicManagementSystem
                     switch (choice)
                     {
                         case 1:
+                            //getting  username and password from the user
                             Console.Write("Enter Username: ");
                             string username = Console.ReadLine();
 
                             Console.Write("Enter Password: ");
                             string password = Console.ReadLine();   
 
+                            //establishing connection
                             string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["CsWin"].ConnectionString;
 
+                            //invoking the LoginRepository class by passing connection string (with the reference of ILoginRepository to achieve abstraction)
                             ILoginRepository loginRepo = new LoginRepository(connectionString);
 
+                            //using obj created with the reference of  ILoginRepository calling the LoginAsync method in the class by passing username and password 
+                            // and storing the result to a var variable
                             var result = await loginRepo.LoginAsync(username, password);
+
+                            //checking the return result after the method returns the value
 
                             if(result.returnValue == -1)
                             {
                                 Console.WriteLine("Invalid Username and Password");
                                 break;
                             }
+                            //for successful Receptionist login
                             else if (result.roleId == 1)
                             {
                                 Console.WriteLine("Login successful. Welcome Receptionist!");
                                 //ReceptionistMenu menu = ReceptionistMenu();
                             }
+                            //for successful doctor login
                             else if (result.roleId == 2) // Doctor
                             {
                                 Console.WriteLine("Login successful. Welcome Doctor!");
