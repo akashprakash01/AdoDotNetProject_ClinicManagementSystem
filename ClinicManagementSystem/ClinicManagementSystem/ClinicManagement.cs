@@ -1,4 +1,6 @@
-﻿using ClinicManagementSystem.Repositories;
+﻿using ClinicManagementSystem.ReceptionistMenu;
+using ClinicManagementSystem.Repositories;
+using ClinicManagementSystem.Services;
 using static System.Net.Mime.MediaTypeNames;
 
 namespace ClinicManagementSystem
@@ -24,7 +26,7 @@ namespace ClinicManagementSystem
                 Console.WriteLine("2. Exit");
 
                 //get choice from the user
-                Console.Write("Enter your choice");
+                Console.Write("Enter your choice: ");
                 
                 if (!int.TryParse(Console.ReadLine(), out int choice) || choice < 1 || choice >2 )
                     {
@@ -64,14 +66,14 @@ namespace ClinicManagementSystem
                             //for successful Receptionist login
                             else if (result.roleId == 1)
                             {
-                                Console.WriteLine("Login successful. Welcome Receptionist!");
-                                //ReceptionistMenu menu = ReceptionistMenu();
-                            }
-                            //for successful doctor login
-                            else if (result.roleId == 2) // Doctor
-                            {
-                                Console.WriteLine("Login successful. Welcome Doctor!");
-                                // DoctorMenu later
+                                IReceptionistRepository receptionistRepo = new ReceptionistRepository(connectionString);
+
+                                IReceptionistServices receptionistService = new ReceptionistServices(receptionistRepo);
+
+                                ReceptionistDashboard menu = new ReceptionistDashboard(receptionistService);
+
+                                await menu.ShowMenu();
+                                continue; // return to login menu cleanly
                             }
 
                             break;
@@ -90,5 +92,7 @@ namespace ClinicManagementSystem
 
             }
         }
+
+        
     }
 }
