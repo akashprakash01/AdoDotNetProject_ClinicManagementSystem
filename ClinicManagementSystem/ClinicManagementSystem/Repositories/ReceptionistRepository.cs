@@ -28,6 +28,73 @@ namespace ClinicManagementSystem.Repositories
         {
             throw new NotImplementedException();
         }
+
+        public async Task<AppointmentBooking> AppointmentBookingAsync(
+            int patientId,
+            int doctorId,
+            DateTime startTime,
+            DateTime endTime)
+        {
+            using SqlConnection conn = ConnectionManager.OpenConnection(_connectionString);
+            using SqlCommand cmd = new SqlCommand("sp_AddAppointment", conn);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.Clear(); 
+
+
+            // INPUT parameters
+            cmd.Parameters.AddWithValue("@doctorId", doctorId);
+            cmd.Parameters.AddWithValue("@patientId", patientId);
+            cmd.Parameters.AddWithValue("@allocatedTimeDate", startTime);
+            cmd.Parameters.AddWithValue("@allocatedTimeUpTo", endTime);
+
+            // OUTPUT parameters
+            SqlParameter outToken = new SqlParameter("@outToken", SqlDbType.VarChar, 12)
+            {
+                Direction = ParameterDirection.Output
+            };
+
+            SqlParameter outFrom = new SqlParameter("@outAllocatedTimeDate", SqlDbType.DateTime2)
+            {
+                Direction = ParameterDirection.Output
+            };
+
+            SqlParameter outTo = new SqlParameter("@outAllocatedTimeUpTo", SqlDbType.DateTime2)
+            {
+                Direction = ParameterDirection.Output
+            };
+
+            SqlParameter outStatus = new SqlParameter("@outStatusMessage", SqlDbType.VarChar, 100)
+            {
+                Direction = ParameterDirection.Output
+            };
+
+            SqlParameter outAppointmentId = new SqlParameter("@appointmentId", SqlDbType.Int)
+            {
+                Direction = ParameterDirection.Output
+            };
+
+            cmd.Parameters.Add(outToken);
+            cmd.Parameters.Add(outFrom);
+            cmd.Parameters.Add(outTo);
+            cmd.Parameters.Add(outStatus);
+            cmd.Parameters.Add(outAppointmentId);
+
+            // EXECUTE
+            await cmd.ExecuteNonQueryAsync();
+
+            // RETURN object
+            return new AppointmentBooking
+            {
+                StatusMessage = outStatus.Value?.ToString(),
+                Token = outToken.Value?.ToString(),
+                AppointmentId = outAppointmentId.Value == DBNull.Value? 0: Convert.ToInt32(outAppointmentId.Value),
+                AllocatedFrom = outFrom.Value == DBNull.Value? default: (DateTime)outFrom.Value,
+                AllocatedUpto = outTo.Value == DBNull.Value? default: (DateTime)outTo.Value
+            };
+        }
+
+
         public async Task<List<AvailableDoctorDto>> AvailableDoctorsAsync(int dayOffset)
         {
             //declaring list to store the details fetched from the database using AvailableDoctorDto class
@@ -91,6 +158,76 @@ namespace ClinicManagementSystem.Repositories
 
             return result;
         }
+
+        public async Task<PatientBill> GeneratePatientBillAsync(int appointmentId)
+        {
+            using SqlConnection conn = ConnectionManager.OpenConnection(_connectionString);
+
+            using SqlCommand cmd = new SqlCommand("sp_GeneratePatientBill", conn);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            // INPUT
+            cmd.Parameters.AddWithValue("@appointmentId", appointmentId);
+
+            // OUTPUT parameters
+            SqlParameter outPatientBillId = new SqlParameter("@outPatientBillId", SqlDbType.Int)
+            {
+                Direction = ParameterDirection.Output
+            };
+
+            SqlParameter outBillAmount = new SqlParameter("@outBillAmount", SqlDbType.Decimal)
+            {
+                Precision = 8,
+                Scale = 2,
+                Direction = ParameterDirection.Output
+            };
+
+            SqlParameter outBillStatus = new SqlParameter("@outBillStatus", SqlDbType.VarChar, 10)
+            {
+                Direction = ParameterDirection.Output
+            };
+            SqlParameter outStatusMessage = new SqlParameter("@outStatusMessage", SqlDbType.VarChar, 10)
+            {
+                Direction = ParameterDirection.Output
+            };
+
+
+
+
+            cmd.Parameters.Add(outPatientBillId);
+            cmd.Parameters.Add(outBillAmount);
+            cmd.Parameters.Add(outBillStatus);
+            cmd.Parameters.Add(outStatusMessage);
+
+            // EXECUTE
+            await cmd.ExecuteNonQueryAsync();
+
+            return new PatientBill
+            {
+                PatientBillId =
+                    outPatientBillId.Value == DBNull.Value
+                        ? 0
+                        : Convert.ToInt32(outPatientBillId.Value),
+
+                BillAmount =
+                    outBillAmount.Value == DBNull.Value
+                        ? 0
+                        : Convert.ToDecimal(outBillAmount.Value),
+
+                CreatedAt = DateTime.Now,
+
+                BillStatus = outBillStatus.Value?.ToString(),
+                billstatusMessage = outStatusMessage.Value.ToString(),
+
+                // IMPORTANT: Minimal Appointment object (Option 1)
+                Appointment = new Appointment
+                {
+                    AppointmentId = appointmentId
+                }
+            };
+        }
+
+
         public async Task<List<Patients>> SearchPatientsAsync(string name, string contact)
         {
             // Declaring a list to store fetched patient records

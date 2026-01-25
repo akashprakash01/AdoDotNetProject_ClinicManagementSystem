@@ -43,5 +43,14 @@ namespace ClinicManagementSystem.Services
             return await _receptionistRepository.DoctorAvailabilityCheckAsync(doctorId);
         }
 
+        public async Task<AppointmentBooking> AppointmentBookingServiceAsync(int patientId, int doctorId, DateTime startDate, DateTime endDate)
+        {
+            return await _receptionistRepository.AppointmentBookingAsync(patientId, doctorId, startDate, endDate);
+        }
+
+        public async Task<PatientBill> GeneratePatientBillServiceAsync(int appointmentId)
+        {
+            return await _receptionistRepository.GeneratePatientBillAsync(appointmentId);
+        }
     }
 }

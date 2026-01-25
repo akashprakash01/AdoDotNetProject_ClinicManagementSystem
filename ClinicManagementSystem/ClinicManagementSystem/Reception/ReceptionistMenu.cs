@@ -193,11 +193,70 @@ namespace ClinicManagementSystem.ReceptionistMenu
                                         Console.WriteLine($"Total Slots     : {doctorSlotCheck.TotalSlotsForDay}");
                                         Console.WriteLine($"Booked Slots    : {doctorSlotCheck.BookedSlots}");
                                         Console.WriteLine($"Remaining Slots : {doctorSlotCheck.RemainingSlots}");
+                                        Console.WriteLine();
+
+                                        DateTime startTime;
+                                        DateTime endTime;
+
+                                        while (true)
+                                        {
+                                            Console.Write("Enter appointment start time (HH:mm): ");
+                                            string startInput = Console.ReadLine();
+
+                                            Console.Write("Enter appointment end time (HH:mm): ");
+                                            string endInput = Console.ReadLine();
+
+                                            // Parse times
+                                            if (!TimeSpan.TryParse(startInput, out TimeSpan startSpan) ||
+                                                !TimeSpan.TryParse(endInput, out TimeSpan endSpan))
+                                            {
+                                                Console.WriteLine("Invalid time format. Please use HH:mm (e.g., 10:00).");
+                                                continue;
+                                            }
+
+                                            if (endSpan <= startSpan)
+                                            {
+                                                Console.WriteLine("End time must be greater than start time.");
+                                                continue;
+                                            }
+
+                                            // Build full DateTime using selected day
+                                            DateTime bookingDate = selectedDay == 1 ? DateTime.Today : DateTime.Today.AddDays(1);
+
+                                            startTime = bookingDate.Add(startSpan);
+                                            endTime = bookingDate.Add(endSpan);
+
+                                            break;
+                                        }
+                                        var booking = await _receptionistServices.AppointmentBookingServiceAsync(selectedPatientId,selectedDoctorId,startTime,endTime);
+
+                                        Console.WriteLine("\n--- Appointment Status ---");
+                                        Console.WriteLine($"Status        : {booking.StatusMessage}");
+
+                                        if (booking.AppointmentId > 0)
+                                        {
+                                            Console.WriteLine($"AppointmentId : {booking.AppointmentId}");
+                                            Console.WriteLine($"Token         : {booking.Token}");
+                                            Console.WriteLine($"From          : {booking.AllocatedFrom:HH:mm}");
+                                            Console.WriteLine($"To            : {booking.AllocatedUpto:HH:mm}");
+
+                                            var bill = await _receptionistServices.GeneratePatientBillServiceAsync(booking.AppointmentId);
+
+                                            Console.WriteLine("\n--- Bill Generated ---");
+                                            Console.WriteLine($"Bill ID       : {bill.PatientBillId}");
+                                            Console.WriteLine($"Amount        : ₹{bill.BillAmount}");
+                                            Console.WriteLine($"Status        : {bill.BillStatus}");
+                                            Console.WriteLine($"AppointmentId : {bill.Appointment.AppointmentId}");
+
+                                        }
+
+                                        
+                                        
+
                                     }
-                                    break;
+                                    break;    
+
                                 }
-
-
                             }
                             break;
 
