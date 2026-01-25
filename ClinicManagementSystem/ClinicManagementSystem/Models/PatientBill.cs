@@ -11,8 +11,10 @@ namespace ClinicManagementSystem.Models
         public int PatientBillId { get; set; }
         public decimal BillAmount { get; set; }
         public DateTime CreatedAt { get; set; }
-        public Appointment appointment { get; set; }
+        public Appointment Appointment { get; set; }
         public string BillStatus { get; set; }
+
+        public string billstatusMessage { get; set; }
 
     }
 }
