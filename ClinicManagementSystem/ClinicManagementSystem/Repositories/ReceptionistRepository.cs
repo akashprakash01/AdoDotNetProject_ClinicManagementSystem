@@ -19,21 +19,40 @@ namespace ClinicManagementSystem.Repositories
             _connectionString = connectionString;
         }
 
-        public Task<int> AddNewPatientAsync(Patients patients)
+        #region adding patient method
+        public async Task<int> AddNewPatientAsync(Patients patients, int employeeId)
         {
-            throw new NotImplementedException();
-        }
+            if (patients == null)
+                throw new ArgumentNullException(nameof(patients));
 
-        public Task<int> AllotAppointmentAsync(Appointment appointment)
-        {
-            throw new NotImplementedException();
-        }
+            using SqlConnection conn = ConnectionManager.OpenConnection(_connectionString);
 
-        public async Task<AppointmentBooking> AppointmentBookingAsync(
-            int patientId,
-            int doctorId,
-            DateTime startTime,
-            DateTime endTime)
+            using SqlCommand cmd = new SqlCommand("sp_AddPatient", conn)
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+
+            cmd.Parameters.AddWithValue("@name", patients.Name);
+            cmd.Parameters.AddWithValue("@dob", patients.Dob);
+            cmd.Parameters.AddWithValue("@gender", patients.Gender);
+            cmd.Parameters.AddWithValue("@contact", patients.Contact);
+            cmd.Parameters.AddWithValue("@address", patients.Address);
+            cmd.Parameters.AddWithValue("@employeeId", employeeId);
+
+            SqlParameter outPatientId = new SqlParameter("@outPatientId", SqlDbType.Int)
+            {
+                Direction = ParameterDirection.Output
+            };
+            cmd.Parameters.Add(outPatientId);
+
+            await cmd.ExecuteNonQueryAsync();
+
+            return Convert.ToInt32(outPatientId.Value);
+        }
+        #endregion
+
+        #region  AppointmentBooking method Implementation
+        public async Task<AppointmentBooking> AppointmentBookingAsync(int patientId,int doctorId,DateTime startTime,DateTime endTime)
         {
             using SqlConnection conn = ConnectionManager.OpenConnection(_connectionString);
             using SqlCommand cmd = new SqlCommand("sp_AddAppointment", conn);
@@ -93,8 +112,44 @@ namespace ClinicManagementSystem.Repositories
                 AllocatedUpto = outTo.Value == DBNull.Value? default: (DateTime)outTo.Value
             };
         }
+        #endregion 
 
+        #region UpdatePatient Method Implementation
+        public async Task<int> UpdatePatientAsync(Patients patient, int employeeId)
+        {
+            if (patient == null)
+                throw new ArgumentNullException(nameof(patient));
 
+            using SqlConnection conn = ConnectionManager.OpenConnection(_connectionString);
+
+            using SqlCommand cmd = new SqlCommand("sp_UpdatePatient", conn);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            // INPUT parameters
+            cmd.Parameters.AddWithValue("@patientId", patient.PatientId);
+            cmd.Parameters.AddWithValue("@name", patient.Name);
+            cmd.Parameters.AddWithValue("@dob", patient.Dob);
+            cmd.Parameters.AddWithValue("@gender", patient.Gender);
+            cmd.Parameters.AddWithValue("@contact", patient.Contact);
+            cmd.Parameters.AddWithValue("@address", patient.Address);
+            cmd.Parameters.AddWithValue("@employeeId", employeeId);
+
+            // OUTPUT parameter
+            SqlParameter rowsAffectedParam = new SqlParameter("@rowsAffected", SqlDbType.Int)
+            {
+                Direction = ParameterDirection.Output
+            };
+            cmd.Parameters.Add(rowsAffectedParam);
+
+            await cmd.ExecuteNonQueryAsync();
+
+            return rowsAffectedParam.Value == DBNull.Value
+                ? 0
+                : Convert.ToInt32(rowsAffectedParam.Value);
+        }
+        #endregion
+
+        #region Get AvailableDoctors For the day Implementation
         public async Task<List<AvailableDoctorDto>> AvailableDoctorsAsync(int dayOffset)
         {
             //declaring list to store the details fetched from the database using AvailableDoctorDto class
@@ -129,7 +184,9 @@ namespace ClinicManagementSystem.Repositories
             //returning the patients list
             return doctors;
         }
+        #endregion
 
+        #region DoctorAvailabilityCheck method
         public async Task<DoctorAvailabilityCheck> DoctorAvailabilityCheckAsync(int doctorId)
         {
             using SqlConnection conn = ConnectionManager.OpenConnection(_connectionString);
@@ -154,11 +211,11 @@ namespace ClinicManagementSystem.Repositories
                     StatusMessage = reader["statusMessage"].ToString()
                 };
             }
-
-
             return result;
         }
+        #endregion
 
+        #region GeneratePatientBill  method Implementation
         public async Task<PatientBill> GeneratePatientBillAsync(int appointmentId)
         {
             using SqlConnection conn = ConnectionManager.OpenConnection(_connectionString);
@@ -226,8 +283,9 @@ namespace ClinicManagementSystem.Repositories
                 }
             };
         }
+        #endregion
 
-
+        #region SearchPatients Method Implementation
         public async Task<List<Patients>> SearchPatientsAsync(string name, string contact)
         {
             // Declaring a list to store fetched patient records
@@ -271,10 +329,6 @@ namespace ClinicManagementSystem.Repositories
             //returning the patients list
             return patients;
         }
-
-        public Task<int> UpdatePatientAsync(Patients patients)
-        {
-            throw new NotImplementedException();
-        }
+        #endregion
     }
 }

@@ -1,19 +1,23 @@
 ﻿using ClinicManagementSystem.ReceptionistMenu;
 using ClinicManagementSystem.Repositories;
+using ClinicManagementSystem.Security;
 using ClinicManagementSystem.Services;
 using static System.Net.Mime.MediaTypeNames;
 
 namespace ClinicManagementSystem
 {
+
     internal class ClinicManagement
     {
+        #region Main method
         static void Main(string[] args)
         {
             LoginProcess().GetAwaiter().GetResult();
             Console.WriteLine("Press any key to exit");
             Console.ReadKey();
         }
-        //login process method
+        #endregion 
+        #region login process method
         public static async Task LoginProcess()
         {
             Console.WriteLine("Welcome to Clinic Management System-----");
@@ -64,17 +68,28 @@ namespace ClinicManagementSystem
                                 break;
                             }
                             //for successful Receptionist login
-                            else if (result.roleId == 1)
+                            else if (result.roleId == 1) // Receptionist
                             {
-                                IReceptionistRepository receptionistRepo = new ReceptionistRepository(connectionString);
+                                LoggedInContext.SetSession(
+                                    employeeId: result.employeeId,
+                                    roleId: result.roleId
+                                );
 
-                                IReceptionistServices receptionistService = new ReceptionistServices(receptionistRepo);
+                                IReceptionistRepository receptionistRepo =
+                                    new ReceptionistRepository(connectionString);
 
-                                ReceptionistDashboard menu = new ReceptionistDashboard(receptionistService);
+                                IReceptionistServices receptionistService =
+                                    new ReceptionistServices(receptionistRepo);
+
+                                ReceptionistDashboard menu =
+                                    new ReceptionistDashboard(receptionistService);
 
                                 await menu.ShowMenu();
-                                continue; // return to login menu cleanly
+
+                                LoggedInContext.Clear(); // logout cleanup
+                                continue;
                             }
+
 
                             break;
                         case 2:
@@ -92,7 +107,8 @@ namespace ClinicManagementSystem
 
             }
         }
+        #endregion
 
-        
+
     }
 }

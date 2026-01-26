@@ -1,5 +1,6 @@
 ﻿using ClinicManagementSystem.Models;
 using ClinicManagementSystem.Repositories;
+using ClinicManagementSystem.Security;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,8 +20,6 @@ namespace ClinicManagementSystem.Services
             _receptionistRepository = receptionistRepository;
             
         }
-
-      
 
         public async Task<List<Patients>> SearchPatientsServiceAsync(string name, string contact)
         {
@@ -51,6 +50,22 @@ namespace ClinicManagementSystem.Services
         public async Task<PatientBill> GeneratePatientBillServiceAsync(int appointmentId)
         {
             return await _receptionistRepository.GeneratePatientBillAsync(appointmentId);
+        }
+
+        public async Task<int> AddNewPatientServiceAsync(Patients patient)
+        {
+            // Example: receptionist employeeId from login context
+            int receptionistEmployeeId = LoggedInContext.EmployeeId;
+
+            return await _receptionistRepository.AddNewPatientAsync(patient, receptionistEmployeeId);
+        }
+
+        public async Task<int> UpdatePatientServiceAsync(Patients patient)
+        {
+            // Logged-in receptionist employeeId
+            int receptionistEmployeeId = LoggedInContext.EmployeeId;
+
+            return await _receptionistRepository.UpdatePatientAsync(patient, receptionistEmployeeId);
         }
     }
 }

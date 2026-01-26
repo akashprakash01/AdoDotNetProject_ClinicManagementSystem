@@ -14,5 +14,7 @@ namespace ClinicManagementSystem.Services
         Task<DoctorAvailabilityCheck> DoctorAvailabilityCheckServiceAsync(int doctorId);
         Task<PatientBill> GeneratePatientBillServiceAsync(int appointmentId);
         Task<AppointmentBooking> AppointmentBookingServiceAsync(int patientId,int doctorId, DateTime startDate, DateTime endDate);
+        Task<int> AddNewPatientServiceAsync(Patients patient);
+        Task<int> UpdatePatientServiceAsync(Patients patient);
     }
 }
