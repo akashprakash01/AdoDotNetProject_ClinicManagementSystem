@@ -226,8 +226,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
                     Address = address
                 };
 
-                int newPatientId =
-                    await _receptionistServices.AddNewPatientServiceAsync(patient);
+                int newPatientId = await _receptionistServices.AddNewPatientServiceAsync(patient);
 
                 if (newPatientId <= 0)
                 {

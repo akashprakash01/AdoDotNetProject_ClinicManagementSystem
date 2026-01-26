@@ -1,4 +1,5 @@
-﻿using ClinicManagementSystem.ReceptionistMenu;
+﻿using ClinicManagementSystem.DoctorMenu;
+using ClinicManagementSystem.ReceptionistMenu;
 using ClinicManagementSystem.Repositories;
 using ClinicManagementSystem.Security;
 using ClinicManagementSystem.Services;
@@ -70,23 +71,40 @@ namespace ClinicManagementSystem
                             //for successful Receptionist login
                             else if (result.roleId == 1) // Receptionist
                             {
-                                LoggedInContext.SetSession(
-                                    employeeId: result.employeeId,
-                                    roleId: result.roleId
-                                );
+                                LoggedInContext.SetSession(employeeId: result.employeeId,roleId: result.roleId);
 
-                                IReceptionistRepository receptionistRepo =
-                                    new ReceptionistRepository(connectionString);
+                                IReceptionistRepository receptionistRepo = new ReceptionistRepository(connectionString);
 
-                                IReceptionistServices receptionistService =
-                                    new ReceptionistServices(receptionistRepo);
+                                IReceptionistServices receptionistService = new ReceptionistServices(receptionistRepo);
 
-                                ReceptionistDashboard menu =
-                                    new ReceptionistDashboard(receptionistService);
+                                ReceptionistDashboard menu = new ReceptionistDashboard(receptionistService);
 
                                 await menu.ShowMenu();
 
                                 LoggedInContext.Clear(); // logout cleanup
+                                continue;
+                            }
+                            //for successful doctor login
+                            else if (result.roleId == 2)
+                            {
+                                var loginresult = await loginRepo.LoginAsync(username, password);
+                                LoggedInContext.SetSession(
+                                    loginresult.employeeId,
+                                    loginresult.roleId,
+                                    loginresult.doctorId   
+
+                                );
+
+
+                                IDoctorRepository doctorRepo = new DoctorRepository(connectionString);
+
+                                IDoctorServices doctorService = new DoctorServices(doctorRepo);
+
+                                DoctorDashboard menu = new DoctorDashboard(doctorService);
+
+                                await menu.ShowMenu();
+
+                                LoggedInContext.Clear();
                                 continue;
                             }
 

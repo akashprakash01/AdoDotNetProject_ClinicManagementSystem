@@ -12,13 +12,12 @@ namespace ClinicManagementSystem.Security
         public static int RoleId { get; private set; }
         public static int DoctorId { get; private set; }
 
-        public static bool IsLoggedIn => EmployeeId > 0;
-
         public static void SetSession(int employeeId, int roleId, int doctorId = 0)
         {
             EmployeeId = employeeId;
             RoleId = roleId;
             DoctorId = doctorId;
+
         }
 
         public static void Clear()
