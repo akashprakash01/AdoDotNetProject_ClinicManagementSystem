@@ -30,11 +30,13 @@ namespace ClinicManagementSystem.ReceptionistMenu
         #region Reusable method for SearchAndSelectPatient
         private async Task<Patients> SearchAndSelectPatientAsync()
         {
-            Console.Write("Enter patient name (or press Enter to skip): ");
+            Console.Write("Enter patient name to search (or press Enter to skip): ");
             string name = Console.ReadLine();
 
-            Console.Write("Enter contact number (or press Enter to skip): ");
+            Console.Write("Enter contact number to search (or press Enter to skip): ");
             string contact = Console.ReadLine();
+
+            Console.Clear();
 
             var patients = await _receptionistServices.SearchPatientsServiceAsync(name, contact);
 
@@ -44,7 +46,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
             {
                 Console.WriteLine("\nPatients found:");
                 Console.WriteLine("{0,-10} {1,-20} {2,-15} {3,-10}",
-                    "ID", "Name", "Contact", "Gender");
+                    "MMRID", "Name", "Contact", "Gender");
 
                 foreach (var p in patients)
                 {
@@ -66,6 +68,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
                         continue;
                     }
 
+                    Console.Clear();
                     if (choice == 1)
                     {
                         selectedPatient = SelectPatientFromList(patients);
@@ -146,7 +149,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
                 string gender;
                 while (true)
                 {
-                    Console.Write("Gender (Male/Female/Other): ");
+                    Console.Write("Gender (M/F/O): ");
                     gender = Console.ReadLine();
 
                     if (string.IsNullOrWhiteSpace(gender))
@@ -171,7 +174,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
                 while (true)
                 {
                     Console.Write("Contact: ");
-                    contact = Console.ReadLine();
+                    contact = Console.ReadLine()?.Trim();
 
                     if (!ValidationChecker.IsValidPhoneNumber(contact))
                     {
@@ -236,7 +239,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
 
                 patient.PatientId = newPatientId;
 
-                Console.WriteLine($"Patient added successfully. ID: {newPatientId}");
+                Console.WriteLine($"Patient added successfully. MMRID: {newPatientId}");
 
                 return patient;
             }
@@ -258,14 +261,53 @@ namespace ClinicManagementSystem.ReceptionistMenu
                     Console.WriteLine("Invalid choice. Please select 1 or 2.");
                     continue;
                 }
-
+                Console.Clear();
                 return selectedDay;
             }
         }
         #endregion
 
+        private List<(DateTime From, DateTime To)> GenerateTimeSlots(DateTime day,TimeSpan workStart,TimeSpan workEnd,List<(DateTime From, DateTime To)> bookedSlots)
+        {
+            List<(DateTime From, DateTime To)> slots = new();
+
+            DateTime slotStart = day.Date.Add(workStart);
+            DateTime slotEndLimit = day.Date.Add(workEnd);
+
+            const int SLOT_DURATION_MINUTES = 20;
+            const int MAX_SLOTS_PER_DAY = 30;
+
+            while (slotStart.AddMinutes(SLOT_DURATION_MINUTES) <= slotEndLimit
+                   && slots.Count < MAX_SLOTS_PER_DAY)
+            {
+                DateTime slotEnd = slotStart.AddMinutes(SLOT_DURATION_MINUTES);
+
+                // ❌ Skip past slots (only for today)
+                if (day.Date == DateTime.Today && slotStart <= DateTime.Now)
+                {
+                    slotStart = slotEnd;
+                    continue;
+                }
+
+                // ❌ Skip overlapping booked slots
+                bool overlaps = bookedSlots.Any(b =>
+                    slotStart < b.To && slotEnd > b.From);
+
+                if (!overlaps)
+                {
+                    slots.Add((slotStart, slotEnd));
+                }
+
+                slotStart = slotEnd;
+            }
+
+            return slots;
+        }
+
+
+
         #region reusable method for booking
-        private async Task BookAppointmentAsync(Patients selectedPatient,int selectedDay)
+        private async Task BookAppointmentAsync(Patients selectedPatient, int selectedDay)
         {
             int dayOffset = selectedDay == 1 ? 0 : 1;
 
@@ -281,114 +323,130 @@ namespace ClinicManagementSystem.ReceptionistMenu
             // Display doctors
             Console.WriteLine("\n---------------- Available Doctors ----------------");
             Console.WriteLine("{0,-10} {1,-25} {2,-20} {3,-12} {4,-12}",
-                "DoctorId", "Doctor Name", "Specialization", "Start", "End");
+                "DoctorCode", "Doctor Name", "Specialization", "Start", "End");
 
-            foreach (var d in availableDoctors)
+            for (int i = 0; i < availableDoctors.Count; i++)
             {
+                var d = availableDoctors[i];
                 Console.WriteLine("{0,-10} {1,-25} {2,-20} {3,-12} {4,-12}",
-                    d.DoctorId, d.DoctorName, d.SpecializationName, d.StartTime, d.EndTime);
+                    $"DR{i + 1}",
+                    d.DoctorName,
+                    d.SpecializationName,
+                    d.StartTime,
+                    d.EndTime);
             }
 
             // Select doctor
             AvailableDoctorDto selectedDoctor;
+
             while (true)
             {
-                Console.Write("Enter Doctor ID to select: ");
-                if (!int.TryParse(Console.ReadLine(), out int doctorId))
+                Console.Write($"\nSelect Doctor (1 - {availableDoctors.Count}): ");
+
+                if (!int.TryParse(Console.ReadLine(), out int choice))
                 {
-                    Console.WriteLine("Invalid Doctor ID.");
+                    Console.WriteLine("Invalid input. Enter a number.");
                     continue;
                 }
 
-                selectedDoctor = availableDoctors.FirstOrDefault(d => d.DoctorId == doctorId);
-                if (selectedDoctor == null)
+                if (choice < 1 || choice > availableDoctors.Count)
                 {
-                    Console.WriteLine("Doctor not found.");
+                    Console.WriteLine("Invalid selection. Please choose a valid doctor number.");
                     continue;
                 }
+
+                selectedDoctor = availableDoctors[choice - 1];
                 break;
             }
 
-            // Slot availability
-            var slotStatus =
-                await _receptionistServices.DoctorAvailabilityCheckServiceAsync(selectedDoctor.DoctorId);
+            // Determine booking date
+            DateTime bookingDate =
+                selectedDay == 1 ? DateTime.Today : DateTime.Today.AddDays(1);
 
-            if (slotStatus.RemainingSlots == 0)
+            // Fetch booked slots for that doctor & date
+            var bookedSlots =
+                await _receptionistServices.GetBookedSlotsAsync(
+                    selectedDoctor.DoctorId,
+                    bookingDate);
+
+            // Generate available slots (20 mins)
+            var availableSlots = GenerateTimeSlots(
+                bookingDate,
+                selectedDoctor.StartTime,
+                selectedDoctor.EndTime,
+                bookedSlots);
+
+            if (availableSlots.Count == 0)
             {
-                Console.WriteLine("No slots remaining for the doctor.");
+                Console.WriteLine("No available time slots for the selected day.");
                 return;
             }
 
-            Console.WriteLine("\n--- Doctor Availability ---");
-            Console.WriteLine($"Remaining Slots : {slotStatus.RemainingSlots}");
-
-            // Time input
-            while (true)
+            // Display slots
+            Console.WriteLine("\n--- Available Time Slots ---");
+            for (int i = 0; i < availableSlots.Count; i++)
             {
-                // Time input
-                DateTime startTime, endTime;
-
-                Console.Write("Enter start time (HH:mm): ");
-                string startInput = Console.ReadLine();
-
-                Console.Write("Enter end time (HH:mm): ");
-                string endInput = Console.ReadLine();
-
-                if (!TimeSpan.TryParse(startInput, out TimeSpan startSpan) ||
-                    !TimeSpan.TryParse(endInput, out TimeSpan endSpan))
-                {
-                    Console.WriteLine("Invalid time format. Please use HH:mm.");
-                    continue;
-                }
-
-                if (endSpan <= startSpan)
-                {
-                    Console.WriteLine("End time must be after start time.");
-                    continue;
-                }
-
-                DateTime bookingDate =
-                    selectedDay == 1 ? DateTime.Today : DateTime.Today.AddDays(1);
-
-                startTime = bookingDate.Add(startSpan);
-                endTime = bookingDate.Add(endSpan);
-
-                // Attempt booking
-                var booking =
-                    await _receptionistServices.AppointmentBookingServiceAsync(
-                        selectedPatient.PatientId,
-                        selectedDoctor.DoctorId,
-                        startTime,
-                        endTime);
-
-                Console.WriteLine("\n--- Appointment Status ---");
-                Console.WriteLine($"Status : {booking.StatusMessage}");
-
-                // ❌ Booking failed → retry time input
-                if (booking.AppointmentId <= 0)
-                {
-                    Console.WriteLine("Please try another time slot.\n");
-                    continue;
-                }
-
-                Console.WriteLine($"AppointmentId : {booking.AppointmentId}");
-                Console.WriteLine($"Token         : {booking.Token}");
-                Console.WriteLine($"From          : {booking.AllocatedFrom:HH:mm}");
-                Console.WriteLine($"To            : {booking.AllocatedUpto:HH:mm}");
-
-                // Generate bill
-                var bill =
-                    await _receptionistServices.GeneratePatientBillServiceAsync(booking.AppointmentId);
-
-                Console.WriteLine("\n--- Bill Generated ---");
-                Console.WriteLine($"Bill ID : {bill.PatientBillId}");
-                Console.WriteLine($"Amount  : ₹{bill.BillAmount}");
-                Console.WriteLine($"Status  : {bill.BillStatus}");
-
-                break; // exit booking loop ONLY after success
+                Console.WriteLine(
+                    $"{i + 1}. {availableSlots[i].From:HH:mm} - {availableSlots[i].To:HH:mm}");
             }
 
+            // Select slot
+            (DateTime From, DateTime To) selectedSlot;
+
+            while (true)
+            {
+                Console.Write($"\nSelect Slot (1 - {availableSlots.Count}): ");
+
+                if (!int.TryParse(Console.ReadLine(), out int slotChoice))
+                {
+                    Console.WriteLine("Invalid input.");
+                    continue;
+                }
+
+                if (slotChoice < 1 || slotChoice > availableSlots.Count)
+                {
+                    Console.WriteLine("Invalid slot number.");
+                    continue;
+                }
+
+                var slot = availableSlots[slotChoice - 1];
+                selectedSlot = (slot.From, slot.To);
+                break;
+            }
+
+            // Attempt booking
+            var booking =
+                await _receptionistServices.AppointmentBookingServiceAsync(
+                    selectedPatient.PatientId,
+                    selectedDoctor.DoctorId,
+                    selectedSlot.From,
+                    selectedSlot.To);
+
+            Console.WriteLine("\n--- Appointment Status ---");
+            Console.WriteLine($"Status : {booking.StatusMessage}");
+
+            if (booking.AppointmentId <= 0)
+            {
+                Console.WriteLine("Booking failed.");
+                return;
+            }
+
+            Console.WriteLine($"AppointmentId : {booking.AppointmentId}");
+            Console.WriteLine($"Token         : {booking.Token}");
+            Console.WriteLine($"From          : {booking.AllocatedFrom:HH:mm}");
+            Console.WriteLine($"To            : {booking.AllocatedUpto:HH:mm}");
+
+            // Generate bill
+            var bill =
+                await _receptionistServices.GeneratePatientBillServiceAsync(
+                    booking.AppointmentId);
+
+            Console.WriteLine("\n--- Bill Generated ---");
+            Console.WriteLine($"Bill ID : {bill.PatientBillId}");
+            Console.WriteLine($"Amount  : {bill.BillAmount}");
+            Console.WriteLine($"Status  : {bill.BillStatus}");
         }
+
         #endregion
 
         #region resuable tethod for selecting patients from list
@@ -396,7 +454,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
         {
             Console.WriteLine("\n-------------------- Patient List --------------------");
             Console.WriteLine("{0,-10} {1,-20} {2,-15} {3,-10}",
-                "ID", "Name", "Contact", "Gender");
+                "MMRID", "Name", "Contact", "Gender");
 
             foreach (var p in patients)
             {
@@ -406,7 +464,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
 
             while (true)
             {
-                Console.Write("\nEnter Patient ID to select: ");
+                Console.Write("\nEnter Patient MMRID to select: ");
 
                 if (!int.TryParse(Console.ReadLine(), out int id))
                 {
@@ -429,8 +487,8 @@ namespace ClinicManagementSystem.ReceptionistMenu
         #region Main menu for Receptionist
         public async Task ShowMenu()
         {
-            Console.WriteLine("");
-            Console.WriteLine(" Login successful. Welcome Receptionist!");
+            //Console.WriteLine("");
+            //Console.WriteLine(" Login successful. Welcome Receptionist!");
             Console.WriteLine("");
 
             //while loop for Receptionist Menu and CRUD Operations
@@ -486,7 +544,9 @@ namespace ClinicManagementSystem.ReceptionistMenu
 
 
                         case 3:
-                            Console.WriteLine("Logging out");
+                            Console.WriteLine("Logging out....");
+                            Thread.Sleep(1000); 
+                            Console.Clear();
                             return;
                     }
                 }

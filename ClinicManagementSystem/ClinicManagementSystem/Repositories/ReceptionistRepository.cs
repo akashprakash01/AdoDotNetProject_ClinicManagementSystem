@@ -330,5 +330,27 @@ namespace ClinicManagementSystem.Repositories
             return patients;
         }
         #endregion
+
+        public async Task<List<(DateTime From, DateTime To)>>GetBookedSlotsAsync(int doctorId, DateTime date)
+        {
+            List<(DateTime From, DateTime To)> slots = new();
+
+            using SqlConnection conn = ConnectionManager.OpenConnection(_connectionString);
+            using SqlCommand cmd = new SqlCommand(@"SELECT allocatedTimeDate, allocatedTimeUpTo
+          FROM Appointment
+          WHERE doctorId = @doctorId
+            AND CAST(allocatedTimeDate AS DATE) = @date", conn);
+
+            cmd.Parameters.AddWithValue("@doctorId", doctorId);
+            cmd.Parameters.AddWithValue("@date", date.Date);
+
+            using SqlDataReader reader = await cmd.ExecuteReaderAsync();
+
+            while (await reader.ReadAsync())
+            {
+                slots.Add((reader.GetDateTime(0),reader.GetDateTime(1)));
+            }
+            return slots;
+        }
     }
 }

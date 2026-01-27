@@ -67,5 +67,15 @@ namespace ClinicManagementSystem.Services
 
             return await _receptionistRepository.UpdatePatientAsync(patient, receptionistEmployeeId);
         }
+        public async Task<List<(DateTime From, DateTime To)>>
+  GetBookedSlotsAsync(int doctorId, DateTime date)
+        {
+
+            if (doctorId <= 0)
+                throw new InvalidOperationException("Invalid DoctorId.");
+
+            return await _receptionistRepository.GetBookedSlotsAsync(doctorId, date);
+        }
+
     }
 }

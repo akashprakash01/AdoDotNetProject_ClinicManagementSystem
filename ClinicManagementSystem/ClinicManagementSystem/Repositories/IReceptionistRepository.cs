@@ -12,6 +12,8 @@ namespace ClinicManagementSystem.Repositories
 
 
         Task<List<Patients>> SearchPatientsAsync(string name,string contact);
+        Task<List<(DateTime From, DateTime To)>> GetBookedSlotsAsync(int doctorId, DateTime date);
+
         Task<int> AddNewPatientAsync(Patients patients, int employeeId);
         Task<List<AvailableDoctorDto>> AvailableDoctorsAsync(int dayOffset);
         Task<DoctorAvailabilityCheck> DoctorAvailabilityCheckAsync(int doctorId);
