@@ -33,7 +33,7 @@ namespace ClinicManagementSystem
                     string username = Console.ReadLine();
 
                     Console.Write("Enter Password: ");
-                    string password = Console.ReadLine();
+                    string password = ReadPassword();
 
                     string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["CsWin"].ConnectionString;
 
@@ -93,6 +93,38 @@ namespace ClinicManagementSystem
                     Console.WriteLine($"An error occurred: {ex.Message}");
                 }
             }
+        }
+
+        //hashing the Password
+        public static string ReadPassword()
+        {
+            string password = "";
+            ConsoleKeyInfo key;
+
+            do
+            {
+                key = Console.ReadKey(true);
+
+                // Ignore special keys like Shift, Ctrl, etc.
+                if (char.IsControl(key.KeyChar))
+                {
+                    // Handle Backspace
+                    if (key.Key == ConsoleKey.Backspace && password.Length > 0)
+                    {
+                        password = password.Substring(0, password.Length - 1);
+                        Console.Write("\b \b"); // remove last *
+                    }
+                }
+                else
+                {
+                    password += key.KeyChar;
+                    Console.Write("*");
+                }
+
+            } while (key.Key != ConsoleKey.Enter);
+
+            Console.WriteLine(); // move to next line
+            return password;
         }
 
         #endregion
