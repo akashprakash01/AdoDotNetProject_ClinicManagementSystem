@@ -148,7 +148,5 @@ namespace ClinicManagementSystem.Repositories
 
             await cmd.ExecuteNonQueryAsync();
         }
-
-
     }
 }

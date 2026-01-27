@@ -17,114 +17,116 @@ namespace ClinicManagementSystem
             Console.WriteLine("Press any key to exit");
             Console.ReadKey();
         }
-        #endregion 
+        #endregion
         #region login process method
         public static async Task LoginProcess()
         {
             Console.WriteLine("Welcome to Clinic Management System-----");
 
-            //while loop to stay in the menu if the user entered wrong input
             while (true)
             {
-                Console.WriteLine("------Login Process------");
-                Console.WriteLine("1. Login");
-                Console.WriteLine("2. Exit");
-
-                //get choice from the user
-                Console.Write("Enter your choice: ");
-                
-                if (!int.TryParse(Console.ReadLine(), out int choice) || choice < 1 || choice >2 )
-                    {
-                    Console.WriteLine("Invalid choice...Please try again");
-                    continue;
-                }
-                //logic for choice
                 try
                 {
-                    switch (choice)
+                    Console.WriteLine("\n------Login------");
+
+                    Console.Write("Enter Username: ");
+                    string username = Console.ReadLine();
+
+                    Console.Write("Enter Password: ");
+                    string password = ReadPassword();
+
+                    string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["CsWin"].ConnectionString;
+
+                    ILoginRepository loginRepo = new LoginRepository(connectionString);
+
+                    var result = await loginRepo.LoginAsync(username, password);
+
+                    if (result.returnValue == -1)
                     {
-                        case 1:
-                            //getting  username and password from the user
-                            Console.Write("Enter Username: ");
-                            string username = Console.ReadLine();
+                        Console.WriteLine("Invalid Username or Password. Try again.");
+                        continue; // stay in login loop
+                    }
 
-                            Console.Write("Enter Password: ");
-                            string password = Console.ReadLine();   
+                    if (result.roleId == 1)
+                    {
+                        LoggedInContext.SetSession(result.employeeId, result.roleId);
 
-                            //establishing connection
-                            string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["CsWin"].ConnectionString;
+                        IReceptionistRepository receptionistRepo = new ReceptionistRepository(connectionString);
 
-                            //invoking the LoginRepository class by passing connection string (with the reference of ILoginRepository to achieve abstraction)
-                            ILoginRepository loginRepo = new LoginRepository(connectionString);
+                        IReceptionistServices receptionistService = new ReceptionistServices(receptionistRepo);
 
-                            //using obj created with the reference of  ILoginRepository calling the LoginAsync method in the class by passing username and password 
-                            // and storing the result to a var variable
-                            var result = await loginRepo.LoginAsync(username, password);
+                        ReceptionistDashboard menu = new ReceptionistDashboard(receptionistService);
 
-                            //checking the return result after the method returns the value
+                        Console.Clear();
+                        await menu.ShowMenu();
 
-                            if(result.returnValue == -1)
-                            {
-                                Console.WriteLine("Invalid Username and Password");
-                                break;
-                            }
-                            //for successful Receptionist login
-                            else if (result.roleId == 1) // Receptionist
-                            {
-                                LoggedInContext.SetSession(employeeId: result.employeeId,roleId: result.roleId);
+                        LoggedInContext.Clear();
+                        Console.Clear();
+                        continue; // back to login
+                    }
 
-                                IReceptionistRepository receptionistRepo = new ReceptionistRepository(connectionString);
+                    if (result.roleId == 2)
+                    {
+                        LoggedInContext.SetSession(
+                            result.employeeId,
+                            result.roleId,
+                            result.doctorId
+                        );
 
-                                IReceptionistServices receptionistService = new ReceptionistServices(receptionistRepo);
+                        IDoctorRepository doctorRepo = new DoctorRepository(connectionString);
 
-                                ReceptionistDashboard menu = new ReceptionistDashboard(receptionistService);
+                        IDoctorServices doctorService = new DoctorServices(doctorRepo);
 
-                                await menu.ShowMenu();
+                        DoctorDashboard menu =
+                            new DoctorDashboard(doctorService);
 
-                                LoggedInContext.Clear(); // logout cleanup
-                                continue;
-                            }
-                            //for successful doctor login
-                            else if (result.roleId == 2)
-                            {
-                                var loginresult = await loginRepo.LoginAsync(username, password);
-                                LoggedInContext.SetSession(
-                                    loginresult.employeeId,
-                                    loginresult.roleId,
-                                    loginresult.doctorId   
+                        Console.Clear();
+                        await menu.ShowMenu();
 
-                                );
-
-
-                                IDoctorRepository doctorRepo = new DoctorRepository(connectionString);
-
-                                IDoctorServices doctorService = new DoctorServices(doctorRepo);
-
-                                DoctorDashboard menu = new DoctorDashboard(doctorService);
-
-                                await menu.ShowMenu();
-
-                                LoggedInContext.Clear();
-                                continue;
-                            }
-
-
-                            break;
-                        case 2:
-                            //exit
-                            Console.WriteLine("Exiting the application...");
-                            Environment.Exit(0);
-                            return;
-
+                        LoggedInContext.Clear();
+                        Console.Clear();
+                        continue; // back to login
                     }
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"An error occurred: {ex.Message} ");
+                    Console.WriteLine($"An error occurred: {ex.Message}");
                 }
-
             }
         }
+
+        //hashing the Password
+        public static string ReadPassword()
+        {
+            string password = "";
+            ConsoleKeyInfo key;
+
+            do
+            {
+                key = Console.ReadKey(true);
+
+                // Ignore special keys like Shift, Ctrl, etc.
+                if (char.IsControl(key.KeyChar))
+                {
+                    // Handle Backspace
+                    if (key.Key == ConsoleKey.Backspace && password.Length > 0)
+                    {
+                        password = password.Substring(0, password.Length - 1);
+                        Console.Write("\b \b"); // remove last *
+                    }
+                }
+                else
+                {
+                    password += key.KeyChar;
+                    Console.Write("*");
+                }
+
+            } while (key.Key != ConsoleKey.Enter);
+
+            Console.WriteLine(); // move to next line
+            return password;
+        }
+
         #endregion
 
 

@@ -143,7 +143,7 @@ namespace ClinicManagementSystem.DoctorMenu
 
             while (true)
             {
-                Console.Write("\nEnter Medicine ID (0 to stop): ");
+                Console.Write("\nEnter Medicine No or 0 to stop: ");
                 if (!int.TryParse(Console.ReadLine(), out int medId) || medId < 0)
                 {
                     Console.WriteLine("Invalid input.");
@@ -161,7 +161,7 @@ namespace ClinicManagementSystem.DoctorMenu
                 string duration = Console.ReadLine();
 
                 if (!ValidationChecker.CommonValidator(dosage) ||
-                    !ValidationChecker.CommonValidator(frequency) ||
+                    !ValidationChecker.IsValidFrequency(frequency) ||
                     !ValidationChecker.CommonValidator(duration))
                 {
                     Console.WriteLine("Invalid medicine details.");
@@ -172,6 +172,7 @@ namespace ClinicManagementSystem.DoctorMenu
                     prescriptionId, medId, dosage, frequency, duration);
 
                 Console.WriteLine("Medicine added.");
+                Console.Clear();
             }
         }
 
@@ -185,7 +186,7 @@ namespace ClinicManagementSystem.DoctorMenu
 
             while (true)
             {
-                Console.Write("\nEnter Lab Test ID (0 to stop): ");
+                Console.Write("\nEnter Lab Test No or 0 to stop): ");
                 if (!int.TryParse(Console.ReadLine(), out int testId) || testId < 0)
                 {
                     Console.WriteLine("Invalid input.");
@@ -195,18 +196,18 @@ namespace ClinicManagementSystem.DoctorMenu
 
                 await _doctorServices.AddPrescriptionLabTestAsync(prescriptionId, testId);
                 Console.WriteLine("Lab test added.");
+                Console.Clear();
             }
         }
 
-
-        #region Main menu for Receptionist
+        #region Main menu for Doctor
         public async Task ShowMenu()
         {
-            Console.WriteLine("");
-            Console.WriteLine(" Login successful....");
+            //Console.WriteLine("");
+            //Console.WriteLine(" Login successful....");
             Console.WriteLine("");
 
-            //while loop for Receptionist Menu and CRUD Operations
+            //while loop for Doctor Menu and CRUD Operations
             while (true)
             {
                 Console.WriteLine("------- Doctor Menu --------");
@@ -215,12 +216,12 @@ namespace ClinicManagementSystem.DoctorMenu
 
 
                 Console.Write("Enter your choice: ");
-
                 if (!int.TryParse(Console.ReadLine(), out int choice) || choice < 1 || choice > 2)
                 {
                     Console.WriteLine("Invalid choice...Please try again");
                     continue;
                 }
+                Console.Clear();
 
                 try
                 {
@@ -236,13 +237,13 @@ namespace ClinicManagementSystem.DoctorMenu
                             }
 
                             Console.WriteLine("\n---- Today's Appointments ----");
-                            Console.WriteLine("{0,-5} {1,-8} {2,-20} {3,-12} {4,-12}",
-                                "ID", "Token", "Patient", "From", "To");
+                            Console.WriteLine("{0,-8} {1,-20} {2,-12} {3,-12}",
+                                "Token", "Patient", "From", "To");
 
-                            foreach (var a in appointments)
+                            for (int i = 0; i < appointments.Count; i++)
                             {
-                                Console.WriteLine("{0,-5} {1,-8} {2,-20} {3,-12} {4,-12}",
-                                    a.AppointmentId,
+                                var a = appointments[i];
+                                Console.WriteLine("{0,-8} {1,-20} {2,-12} {3,-12}",
                                     a.Token,
                                     a.patients.Name,
                                     a.AllocatedTimeDate.ToString("HH:mm"),
@@ -253,23 +254,21 @@ namespace ClinicManagementSystem.DoctorMenu
 
                             while (true)
                             {
-                                Console.Write("\nEnter Appointment ID to select: ");
+                                Console.Write("\nSelect appointment number: ");
 
-                                if (!int.TryParse(Console.ReadLine(), out int appId))
+                                if (!int.TryParse(Console.ReadLine(), out int appointmentchoice))
                                 {
-                                    Console.WriteLine("Invalid input.");
+                                    Console.WriteLine("Invalid input. Enter a number.");
                                     continue;
                                 }
 
-                                selectedAppointment = appointments
-                                    .FirstOrDefault(a => a.AppointmentId == appId);
-
-                                if (selectedAppointment == null)
+                                if (appointmentchoice < 1 || appointmentchoice > appointments.Count)
                                 {
-                                    Console.WriteLine("Appointment not found.");
+                                    Console.WriteLine("Invalid selection. Choose from the list.");
                                     continue;
                                 }
 
+                                selectedAppointment = appointments[appointmentchoice - 1];
                                 break;
                             }
 
@@ -290,14 +289,11 @@ namespace ClinicManagementSystem.DoctorMenu
                             {
                                 Console.WriteLine("Prescription not created. Skipping medicines & lab tests.");
                             }
-
-
-
                             break;
-
-
                         case 2:
-                            Console.WriteLine("Logging out");
+                            Console.WriteLine("Logging out..");
+                            Thread.Sleep(1000);
+                            Console.Clear();
                             return;
                     }
                 }

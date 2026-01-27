@@ -11,6 +11,8 @@ namespace ClinicManagementSystem.Services
     {
         Task<List<Patients>> SearchPatientsServiceAsync(string name, string contact);
         Task<List<AvailableDoctorDto>> AvailableDoctorsServiceAsync(int dayOffset);
+        Task<List<(DateTime From, DateTime To)>> GetBookedSlotsAsync(int doctorId, DateTime date);
+
         Task<DoctorAvailabilityCheck> DoctorAvailabilityCheckServiceAsync(int doctorId);
         Task<PatientBill> GeneratePatientBillServiceAsync(int appointmentId);
         Task<AppointmentBooking> AppointmentBookingServiceAsync(int patientId,int doctorId, DateTime startDate, DateTime endDate);
