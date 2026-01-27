@@ -9,7 +9,6 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
-using ClassLibraryValidationHelper;
 
 namespace ClinicManagementSystem.ReceptionistMenu
 {
@@ -30,30 +29,35 @@ namespace ClinicManagementSystem.ReceptionistMenu
         #region Reusable method for SearchAndSelectPatient
         private async Task<Patients> SearchAndSelectPatientAsync()
         {
+            //search by name
             Console.Write("Enter patient name to search (or press Enter to skip): ");
             string name = Console.ReadLine();
 
+            //search by contact number
             Console.Write("Enter contact number to search (or press Enter to skip): ");
             string contact = Console.ReadLine();
 
             Console.Clear();
 
+            //passing the name and contact to service layer  
             var patients = await _receptionistServices.SearchPatientsServiceAsync(name, contact);
 
+            
             Patients selectedPatient = null;
 
+            // If matching patients are found
             if (patients.Count > 0)
             {
                 Console.WriteLine("\nPatients found:");
-                Console.WriteLine("{0,-10} {1,-20} {2,-15} {3,-10}",
-                    "MMRID", "Name", "Contact", "Gender");
+                Console.WriteLine("{0,-10} {1,-20} {2,-15} {3,-10}","MMRID", "Name", "Contact", "Gender");
 
+                // Displaying each patient with details
                 foreach (var p in patients)
                 {
-                    Console.WriteLine("{0,-10} {1,-20} {2,-15} {3,-10}",
-                        p.PatientId, p.Name, p.Contact, p.Gender);
+                    Console.WriteLine("{0,-10} {1,-20} {2,-15} {3,-10}",p.PatientId, p.Name, p.Contact, p.Gender);
                 }
 
+                //loop to select the option 
                 while (true)
                 {
                     Console.WriteLine("\nChoose an option:");
@@ -61,20 +65,24 @@ namespace ClinicManagementSystem.ReceptionistMenu
                     Console.WriteLine("2. Add new patient");
                     Console.Write("Enter choice: ");
 
-                    if (!int.TryParse(Console.ReadLine(), out int choice) ||
-                        (choice != 1 && choice != 2))
+                    //choice can only be 1 or 2 
+                    if (!int.TryParse(Console.ReadLine(), out int choice) ||(choice != 1 && choice != 2))
                     {
                         Console.WriteLine("Invalid choice.");
                         continue;
                     }
 
                     Console.Clear();
+
+                    //when choice is 1 
                     if (choice == 1)
                     {
+                        //passing the selected patient to another method for further processing
                         selectedPatient = SelectPatientFromList(patients);
                     }
                     else
                     {
+                        //calling another method for creating a new patient
                         selectedPatient = await AddNewPatientFlowAsync();
                     }
 
@@ -83,10 +91,13 @@ namespace ClinicManagementSystem.ReceptionistMenu
             }
             else
             {
+
                 Console.WriteLine("No patients found. Adding new patient...");
+
+                //calling another method for creating a new patient
                 selectedPatient = await AddNewPatientFlowAsync();
             }
-
+            // Returning the selected patient
             return selectedPatient;
         }
         #endregion
@@ -97,27 +108,86 @@ namespace ClinicManagementSystem.ReceptionistMenu
             Console.WriteLine("\n--- Update Patient Details ---");
             Console.WriteLine($"Updating patient: {patient.Name} (ID: {patient.PatientId})");
 
-            Console.Write($"Name ({patient.Name}): ");
-            string name = Console.ReadLine();
-            if (!string.IsNullOrWhiteSpace(name) && ValidationChecker.IsValidName(name))
-                patient.Name = name;
+            // ---------- NAME ----------
+            while (true)
+            {
+                Console.Write($"Name ({patient.Name}): ");
+                string nameInput = Console.ReadLine();
 
-            Console.Write($"Gender ({patient.Gender}): ");
-            string gender = Console.ReadLine();
-            if (!string.IsNullOrWhiteSpace(gender))
-                patient.Gender = gender;
+                if (string.IsNullOrWhiteSpace(nameInput))
+                    break; // keep existing
 
-            Console.Write($"Contact ({patient.Contact}): ");
-            string contact = Console.ReadLine();
-            if (!string.IsNullOrWhiteSpace(contact) &&
-                ValidationChecker.IsValidPhoneNumber(contact))
-                patient.Contact = contact;
+                if (ValidationChecker.IsValidName(nameInput))
+                {
+                    patient.Name = nameInput.Trim();
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("Invalid name. Only alphabets and single spaces allowed.");
+                }
+            }
 
-            Console.Write($"Address ({patient.Address}): ");
-            string address = Console.ReadLine();
-            if (!string.IsNullOrWhiteSpace(address) &&
-                ValidationChecker.CommonValidator(address))
-                patient.Address = address;
+            while (true)
+            {
+                Console.Write($"Gender ({patient.Gender}) [Male/Female/Other]: ");
+                string genderInput = Console.ReadLine();
+
+                if (string.IsNullOrWhiteSpace(genderInput))
+                    break;
+
+                genderInput = genderInput.Trim();
+
+                if (genderInput.Equals("Male", StringComparison.OrdinalIgnoreCase) ||
+                    genderInput.Equals("Female", StringComparison.OrdinalIgnoreCase) ||
+                    genderInput.Equals("Other", StringComparison.OrdinalIgnoreCase))
+                {
+                    patient.Gender = char.ToUpper(genderInput[0]) + genderInput.Substring(1).ToLower();
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("Invalid gender. Enter Male, Female, or Other.");
+                }
+            }
+
+            while (true)
+            {
+                Console.Write($"Contact ({patient.Contact}): ");
+                string contactInput = Console.ReadLine();
+
+                if (string.IsNullOrWhiteSpace(contactInput))
+                    break;
+
+                if (ValidationChecker.IsValidPhoneNumber(contactInput))
+                {
+                    patient.Contact = contactInput.Trim();
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("Invalid contact number. Format: +<countrycode><number>");
+                }
+            }
+
+            while (true)
+            {
+                Console.Write($"Address ({patient.Address}): ");
+                string addressInput = Console.ReadLine();
+
+                if (string.IsNullOrWhiteSpace(addressInput))
+                    break;
+
+                if (ValidationChecker.CommonValidator(addressInput))
+                {
+                    patient.Address = addressInput.Trim();
+                    break;
+                }
+                else
+                {
+                    Console.WriteLine("Invalid address format. Please avoid special character misuse.");
+                }
+            }
 
             int result = await _receptionistServices.UpdatePatientServiceAsync(patient);
 
@@ -128,6 +198,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
         }
         #endregion
 
+
         #region reusable method for adding patient
         private async Task<Patients> AddNewPatientFlowAsync()
             {
@@ -136,7 +207,8 @@ namespace ClinicManagementSystem.ReceptionistMenu
                 string name;
                 while (true)
                 {
-                    Console.Write("Name: ");name = Console.ReadLine();
+                    Console.Write("Name: ");
+                    name = Console.ReadLine();
 
                     if (!ValidationChecker.IsValidName(name))
                     {
@@ -282,14 +354,12 @@ namespace ClinicManagementSystem.ReceptionistMenu
             {
                 DateTime slotEnd = slotStart.AddMinutes(SLOT_DURATION_MINUTES);
 
-                // ❌ Skip past slots (only for today)
                 if (day.Date == DateTime.Today && slotStart <= DateTime.Now)
                 {
                     slotStart = slotEnd;
                     continue;
                 }
 
-                // ❌ Skip overlapping booked slots
                 bool overlaps = bookedSlots.Any(b =>
                     slotStart < b.To && slotEnd > b.From);
 
