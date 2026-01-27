@@ -28,33 +28,42 @@ namespace ClinicManagementSystem
                 try
                 {
                     Console.WriteLine("\n------Login------");
-
+                    // Getting username and password input from the user
                     Console.Write("Enter Username: ");
                     string username = Console.ReadLine();
 
                     Console.Write("Enter Password: ");
                     string password = ReadPassword();
 
+                    // Retrieving database connection string
                     string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["CsWin"].ConnectionString;
 
+                    // Creating login repository with connection string
                     ILoginRepository loginRepo = new LoginRepository(connectionString);
 
+                    //passing username and password for verification
                     var result = await loginRepo.LoginAsync(username, password);
 
+                    //invalid password or username
                     if (result.returnValue == -1)
                     {
                         Console.WriteLine("Invalid Username or Password. Try again.");
                         continue; // stay in login loop
                     }
 
+                    //receptionist successful login and redirection
                     if (result.roleId == 1)
                     {
+                        //storing employeeId and roleId to login context
                         LoggedInContext.SetSession(result.employeeId, result.roleId);
 
+                        //passing connection string to ReceptionistRepository using the reference of reception Repository interface 
                         IReceptionistRepository receptionistRepo = new ReceptionistRepository(connectionString);
 
+                        //passing connection string to ReceptionistServices and reception repo as parameter using the reference of reception service interface 
                         IReceptionistServices receptionistService = new ReceptionistServices(receptionistRepo);
 
+                        //creating object for reception dashboard and passing reception service as parameter
                         ReceptionistDashboard menu = new ReceptionistDashboard(receptionistService);
 
                         Console.Clear();
@@ -65,20 +74,20 @@ namespace ClinicManagementSystem
                         continue; // back to login
                     }
 
+                    // Doctor successful login and redirection
                     if (result.roleId == 2)
                     {
-                        LoggedInContext.SetSession(
-                            result.employeeId,
-                            result.roleId,
-                            result.doctorId
-                        );
+                        // Storing employeeId, roleId and doctorId in login context
+                        LoggedInContext.SetSession(result.employeeId,result.roleId,result.doctorId);
 
+                        // Creating DoctorServices using DoctorRepository dependency
                         IDoctorRepository doctorRepo = new DoctorRepository(connectionString);
 
+                        //passing connection string to DoctorServices using the reference of doctor service interface 
                         IDoctorServices doctorService = new DoctorServices(doctorRepo);
 
-                        DoctorDashboard menu =
-                            new DoctorDashboard(doctorService);
+                        //creating object for doctor dashboard and passing doctor service as parameter
+                        DoctorDashboard menu = new DoctorDashboard(doctorService);
 
                         Console.Clear();
                         await menu.ShowMenu();
