@@ -1,4 +1,5 @@
 ﻿using ClassLibraryValidationHelper;
+using ClinicManagementSystem.Helper;
 using ClinicManagementSystem.Models;
 using ClinicManagementSystem.Repositories;
 using ClinicManagementSystem.Services;
@@ -48,13 +49,13 @@ namespace ClinicManagementSystem.ReceptionistMenu
             // If matching patients are found
             if (patients.Count > 0)
             {
-                Console.WriteLine("\nPatients found:");
-                Console.WriteLine("{0,-10} {1,-20} {2,-15} {3,-10}","MMRID", "Name", "Contact", "Gender");
+                ConsoleMessageHelper.WriteSuccess("\nPatients found:");
+                ConsoleMessageHelper.WriteTableHeader(string.Format("{0,-10} {1,-20} {2,-15} {3,-10}","MMRID", "Name", "Contact", "Gender"));
 
                 // Displaying each patient with details
                 foreach (var p in patients)
                 {
-                    Console.WriteLine("{0,-10} {1,-20} {2,-15} {3,-10}",p.PatientId, p.Name, p.Contact, p.Gender);
+                    ConsoleMessageHelper.WriteTableRow(string.Format("{0,-10} {1,-20} {2,-15} {3,-10}",p.PatientId, p.Name, p.Contact, p.Gender));
                 }
 
                 //loop to select the option 
@@ -68,7 +69,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
                     //choice can only be 1 or 2 
                     if (!int.TryParse(Console.ReadLine(), out int choice) ||(choice != 1 && choice != 2))
                     {
-                        Console.WriteLine("Invalid choice.");
+                        ConsoleMessageHelper.WriteWarning("Invalid choice.");
                         continue;
                     }
 
@@ -92,7 +93,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
             else
             {
 
-                Console.WriteLine("No patients found. Adding new patient...");
+                ConsoleMessageHelper.WriteWarning("No patients found. Adding new patient...");
 
                 //calling another method for creating a new patient
                 selectedPatient = await AddNewPatientFlowAsync();
@@ -106,7 +107,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
         private async Task UpdatePatientFlowAsync(Patients patient)
         {
             Console.WriteLine("\n--- Update Patient Details ---");
-            Console.WriteLine($"Updating patient: {patient.Name} (ID: {patient.PatientId})");
+            Console.WriteLine($"Updating patient: {patient.Name}");
 
             // ---------- NAME ----------
             while (true)
@@ -124,13 +125,13 @@ namespace ClinicManagementSystem.ReceptionistMenu
                 }
                 else
                 {
-                    Console.WriteLine("Invalid name. Only alphabets and single spaces allowed.");
+                    ConsoleMessageHelper.WriteWarning("Invalid name. Only alphabets and single spaces allowed.");
                 }
             }
 
             while (true)
             {
-                Console.Write($"Gender ({patient.Gender}) [Male/Female/Other]: ");
+                Console.Write($"Gender ({patient.Gender}) [M/F/O]: ");
                 string genderInput = Console.ReadLine();
 
                 if (string.IsNullOrWhiteSpace(genderInput))
@@ -138,16 +139,16 @@ namespace ClinicManagementSystem.ReceptionistMenu
 
                 genderInput = genderInput.Trim();
 
-                if (genderInput.Equals("Male", StringComparison.OrdinalIgnoreCase) ||
-                    genderInput.Equals("Female", StringComparison.OrdinalIgnoreCase) ||
-                    genderInput.Equals("Other", StringComparison.OrdinalIgnoreCase))
+                if (genderInput.Equals("M", StringComparison.OrdinalIgnoreCase) ||
+                    genderInput.Equals("F", StringComparison.OrdinalIgnoreCase) ||
+                    genderInput.Equals("O", StringComparison.OrdinalIgnoreCase))
                 {
                     patient.Gender = char.ToUpper(genderInput[0]) + genderInput.Substring(1).ToLower();
                     break;
                 }
                 else
                 {
-                    Console.WriteLine("Invalid gender. Enter Male, Female, or Other.");
+                    ConsoleMessageHelper.WriteWarning("Invalid gender. Enter M, F, or O.");
                 }
             }
 
@@ -166,7 +167,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
                 }
                 else
                 {
-                    Console.WriteLine("Invalid contact number. Format: +<countrycode><number>");
+                    ConsoleMessageHelper.WriteWarning("Invalid contact number. Format: +<countrycode><number>");
                 }
             }
 
@@ -185,16 +186,20 @@ namespace ClinicManagementSystem.ReceptionistMenu
                 }
                 else
                 {
-                    Console.WriteLine("Invalid address format. Please avoid special character misuse.");
+                    ConsoleMessageHelper.WriteWarning("Invalid address format. Please avoid special character misuse.");
                 }
             }
 
             int result = await _receptionistServices.UpdatePatientServiceAsync(patient);
 
             if (result > 0)
-                Console.WriteLine("Patient details updated successfully.");
+                ConsoleMessageHelper.WriteSuccess("Patient details updated successfully.");
             else
-                Console.WriteLine("Failed to update patient details.");
+                ConsoleMessageHelper.WriteWarning("Failed to update patient details.");
+
+            Console.WriteLine("Press any key to continue");
+            Console.ReadKey();
+            Console.Clear();
         }
         #endregion
 
@@ -212,7 +217,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
 
                     if (!ValidationChecker.IsValidName(name))
                     {
-                        Console.WriteLine("Invalid name. Use alphabets only (no leading/trailing spaces).");
+                        ConsoleMessageHelper.WriteWarning("Invalid name. Use alphabets only (no leading/trailing spaces).");
                         continue;
                     }
                     break;
@@ -226,20 +231,20 @@ namespace ClinicManagementSystem.ReceptionistMenu
 
                     if (string.IsNullOrWhiteSpace(gender))
                     {
-                        Console.WriteLine("Gender cannot be empty.");
+                        ConsoleMessageHelper.WriteWarning("Gender cannot be empty.");
                         continue;
                     }
 
                     gender = gender.Trim();
 
-                    if (gender.Equals("Male", StringComparison.OrdinalIgnoreCase) ||
-                        gender.Equals("Female", StringComparison.OrdinalIgnoreCase) ||
-                        gender.Equals("Other", StringComparison.OrdinalIgnoreCase))
+                    if (gender.Equals("M", StringComparison.OrdinalIgnoreCase) ||
+                        gender.Equals("F", StringComparison.OrdinalIgnoreCase) ||
+                        gender.Equals("O", StringComparison.OrdinalIgnoreCase))
                     {
                         break;
                     }
 
-                    Console.WriteLine("Invalid gender. Please enter Male, Female, or Other.");
+                    ConsoleMessageHelper.WriteWarning("Invalid gender. Please enter M, F, or O.");
                 }
 
                 string contact;
@@ -250,7 +255,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
 
                     if (!ValidationChecker.IsValidPhoneNumber(contact))
                     {
-                        Console.WriteLine("Invalid phone number. Example: +919876543210");
+                        ConsoleMessageHelper.WriteWarning("Invalid phone number. Example: +919876543210");
                         continue;
                     }
                     break;
@@ -265,13 +270,13 @@ namespace ClinicManagementSystem.ReceptionistMenu
                     if (!ValidationChecker.IsValidDate(dobInput) ||
                         !DateTime.TryParse(dobInput, out dob))
                     {
-                        Console.WriteLine("Invalid date format. Use yyyy-mm-dd.");
+                        ConsoleMessageHelper.WriteWarning("Invalid date format. Use yyyy-mm-dd.");
                         continue;
                     }
 
                     if (dob >= DateTime.Today)
                     {
-                        Console.WriteLine("DOB must be a past date.");
+                        ConsoleMessageHelper.WriteWarning("DOB must be a past date.");
                         continue;
                     }
 
@@ -286,7 +291,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
 
                     if (!ValidationChecker.CommonValidator(address))
                     {
-                        Console.WriteLine("Invalid address. Avoid special characters at start/end.");
+                        ConsoleMessageHelper.WriteWarning("Invalid address. Avoid special characters at start/end.");
                         continue;
                     }
                     break;
@@ -305,13 +310,13 @@ namespace ClinicManagementSystem.ReceptionistMenu
 
                 if (newPatientId <= 0)
                 {
-                    Console.WriteLine("Failed to add patient. Please try again.");
+                    ConsoleMessageHelper.WriteWarning("Failed to add patient. Please try again.");
                     return null;
                 }
 
                 patient.PatientId = newPatientId;
 
-                Console.WriteLine($"Patient added successfully. MMRID: {newPatientId}");
+                ConsoleMessageHelper.WriteSuccess($"Patient added successfully. MMRID: {newPatientId}");
 
                 return patient;
             }
@@ -330,7 +335,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
                 if (!int.TryParse(Console.ReadLine(), out int selectedDay) ||
                     (selectedDay != 1 && selectedDay != 2))
                 {
-                    Console.WriteLine("Invalid choice. Please select 1 or 2.");
+                    ConsoleMessageHelper.WriteWarning("Invalid choice. Please select 1 or 2.");
                     continue;
                 }
                 Console.Clear();
@@ -386,24 +391,24 @@ namespace ClinicManagementSystem.ReceptionistMenu
 
             if (availableDoctors.Count == 0)
             {
-                Console.WriteLine("No doctors available for the selected day.");
+                ConsoleMessageHelper.WriteWarning("No doctors available for the selected day.");
                 return;
             }
 
             // Display doctors
             Console.WriteLine("\n---------------- Available Doctors ----------------");
-            Console.WriteLine("{0,-10} {1,-25} {2,-20} {3,-12} {4,-12}",
-                "DoctorCode", "Doctor Name", "Specialization", "Start", "End");
+            ConsoleMessageHelper.WriteTableHeader(string.Format("{0,-10} {1,-25} {2,-20} {3,-12} {4,-12}",
+                "DoctorCode", "Doctor Name", "Specialization", "Start", "End"));
 
             for (int i = 0; i < availableDoctors.Count; i++)
             {
                 var d = availableDoctors[i];
-                Console.WriteLine("{0,-10} {1,-25} {2,-20} {3,-12} {4,-12}",
+                ConsoleMessageHelper.WriteTableRow(string.Format("{0,-10} {1,-25} {2,-20} {3,-12} {4,-12}",
                     $"DR{i + 1}",
                     d.DoctorName,
                     d.SpecializationName,
                     d.StartTime,
-                    d.EndTime);
+                    d.EndTime));
             }
 
             // Select doctor
@@ -415,13 +420,13 @@ namespace ClinicManagementSystem.ReceptionistMenu
 
                 if (!int.TryParse(Console.ReadLine(), out int choice))
                 {
-                    Console.WriteLine("Invalid input. Enter a number.");
+                    ConsoleMessageHelper.WriteWarning("Invalid input. Enter a number.");
                     continue;
                 }
 
                 if (choice < 1 || choice > availableDoctors.Count)
                 {
-                    Console.WriteLine("Invalid selection. Please choose a valid doctor number.");
+                    ConsoleMessageHelper.WriteWarning("Invalid selection. Please choose a valid doctor number.");
                     continue;
                 }
 
@@ -448,7 +453,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
 
             if (availableSlots.Count == 0)
             {
-                Console.WriteLine("No available time slots for the selected day.");
+                ConsoleMessageHelper.WriteWarning("No available time slots for the selected day.");
                 return;
             }
 
@@ -469,13 +474,13 @@ namespace ClinicManagementSystem.ReceptionistMenu
 
                 if (!int.TryParse(Console.ReadLine(), out int slotChoice))
                 {
-                    Console.WriteLine("Invalid input.");
+                    ConsoleMessageHelper.WriteWarning("Invalid input.");
                     continue;
                 }
 
                 if (slotChoice < 1 || slotChoice > availableSlots.Count)
                 {
-                    Console.WriteLine("Invalid slot number.");
+                    ConsoleMessageHelper.WriteWarning("Invalid slot number.");
                     continue;
                 }
 
@@ -497,25 +502,60 @@ namespace ClinicManagementSystem.ReceptionistMenu
 
             if (booking.AppointmentId <= 0)
             {
-                Console.WriteLine("Booking failed.");
+                ConsoleMessageHelper.WriteWarning("Booking failed.");
                 return;
             }
 
-            Console.WriteLine($"AppointmentId : {booking.AppointmentId}");
+            //Console.WriteLine($"AppointmentId : {booking.AppointmentId}");
             Console.WriteLine($"Token         : {booking.Token}");
             Console.WriteLine($"From          : {booking.AllocatedFrom:HH:mm}");
             Console.WriteLine($"To            : {booking.AllocatedUpto:HH:mm}");
 
             // Generate bill
-            var bill =
-                await _receptionistServices.GeneratePatientBillServiceAsync(
-                    booking.AppointmentId);
+            var bill = await _receptionistServices.GeneratePatientBillServiceAsync(booking.AppointmentId);
 
             Console.WriteLine("\n--- Bill Generated ---");
-            Console.WriteLine($"Bill ID : {bill.PatientBillId}");
+            //Console.WriteLine($"Bill ID : {bill.PatientBillId}");
             Console.WriteLine($"Amount  : {bill.BillAmount}");
             Console.WriteLine($"Status  : {bill.BillStatus}");
+
+            Console.WriteLine("Press any key to continue");
+            Console.ReadKey();
+            Console.Clear();
         }
+
+        private async Task<Patients> SearchAndSelectPatientForUpdateAsync()
+        {
+            Console.Write("Enter patient name to search (or press Enter to skip): ");
+            string name = Console.ReadLine();
+
+            Console.Write("Enter contact number to search (or press Enter to skip): ");
+            string contact = Console.ReadLine();
+
+            Console.Clear();
+
+            var patients = await _receptionistServices.SearchPatientsServiceAsync(name, contact);
+
+            if (patients.Count == 0)
+            {
+                ConsoleMessageHelper.WriteWarning("No patients found.");
+                return null;
+            }
+
+            //Console.WriteLine("\nPatients found:");
+            //Console.WriteLine("{0,-10} {1,-20} {2,-15} {3,-10}",
+            //    "MMRID", "Name", "Contact", "Gender");
+
+            //foreach (var p in patients)
+            //{
+            //    Console.WriteLine("{0,-10} {1,-20} {2,-15} {3,-10}",
+            //        p.PatientId, p.Name, p.Contact, p.Gender);
+            //}
+
+            // ONLY selection, no add
+            return SelectPatientFromList(patients);
+        }
+
 
         #endregion
 
@@ -523,13 +563,13 @@ namespace ClinicManagementSystem.ReceptionistMenu
         private Patients SelectPatientFromList(List<Patients> patients)
         {
             Console.WriteLine("\n-------------------- Patient List --------------------");
-            Console.WriteLine("{0,-10} {1,-20} {2,-15} {3,-10}",
-                "MMRID", "Name", "Contact", "Gender");
+            ConsoleMessageHelper.WriteTableHeader(string.Format("{0,-10} {1,-20} {2,-15} {3,-10}", "MMRID", "Name", "Contact", "Gender"));
+
 
             foreach (var p in patients)
             {
-                Console.WriteLine("{0,-10} {1,-20} {2,-15} {3,-10}",
-                    p.PatientId, p.Name, p.Contact, p.Gender);
+                ConsoleMessageHelper.WriteTableRow(string.Format("{0,-10} {1,-20} {2,-15} {3,-10}", p.PatientId, p.Name, p.Contact, p.Gender));
+
             }
 
             while (true)
@@ -538,14 +578,14 @@ namespace ClinicManagementSystem.ReceptionistMenu
 
                 if (!int.TryParse(Console.ReadLine(), out int id))
                 {
-                    Console.WriteLine("Invalid input.");
+                    ConsoleMessageHelper.WriteWarning("Invalid input.");
                     continue;
                 }
 
                 var patient = patients.FirstOrDefault(p => p.PatientId == id);
                 if (patient == null)
                 {
-                    Console.WriteLine("Patient not found.");
+                    ConsoleMessageHelper.WriteWarning("Patient not found.");
                     continue;
                 }
 
@@ -565,16 +605,17 @@ namespace ClinicManagementSystem.ReceptionistMenu
             while (true)
             {
                 Console.WriteLine("-------Receptionist  Menu --------");
-                Console.WriteLine("1. Book Appointment");
-                Console.WriteLine("2. Update Patient Details");
-                Console.WriteLine("3. Logout");
+                Console.WriteLine("1. Register Appointment");
+                Console.WriteLine("2. Book Appointment");
+                Console.WriteLine("3. Update Patient Details");
+                Console.WriteLine("4. Logout");
 
 
                 Console.Write("Enter your choice: ");
 
-                if (!int.TryParse(Console.ReadLine(), out int choice) || choice < 1 || choice > 3)
+                if (!int.TryParse(Console.ReadLine(), out int choice) || choice < 1 || choice > 4)
                 {
-                    Console.WriteLine("Invalid choice...Please try again");
+                    ConsoleMessageHelper.WriteWarning("Invalid choice...Please try again");
                     continue;
                 }
 
@@ -582,14 +623,16 @@ namespace ClinicManagementSystem.ReceptionistMenu
                 {
                     switch (choice)
                     {
-                        //case 1 Searching Patient details
                         case 1:
+                            await AddNewPatientFlowAsync();   
+                            break;
+                        case 2:
                             {
                                 var selectedPatient = await SearchAndSelectPatientAsync();
 
                                 if (selectedPatient == null)
                                 {
-                                    Console.WriteLine("Patient selection failed.");
+                                    ConsoleMessageHelper.WriteWarning("Patient selection failed.");
                                     break;
                                 }
 
@@ -598,13 +641,13 @@ namespace ClinicManagementSystem.ReceptionistMenu
                                 break;
                             }
 
-                        case 2:
+                        case 3:
                             {
-                                var selectedPatient = await SearchAndSelectPatientAsync();
+                                var selectedPatient = await SearchAndSelectPatientForUpdateAsync();
 
                                 if (selectedPatient == null)
                                 {
-                                    Console.WriteLine("Patient selection failed.");
+                                    ConsoleMessageHelper.WriteWarning("Patient selection failed.");
                                     break;
                                 }
 
@@ -613,7 +656,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
                             }
 
 
-                        case 3:
+                        case 4:
                             Console.WriteLine("Logging out....");
                             Thread.Sleep(1000); 
                             Console.Clear();
@@ -622,7 +665,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"An error occurred: {ex.Message}");
+                    ConsoleMessageHelper.WriteError($"An error occurred: {ex.Message}");
                 }
             }
         }

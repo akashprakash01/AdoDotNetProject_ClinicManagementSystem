@@ -50,18 +50,18 @@ namespace ClassLibraryValidationHelper
         //common validator for address.medicine-dosage,duration, instruction,symptoms,diagnosis,advice
         public static bool CommonValidator(string _address)
         {
-            if (string.IsNullOrEmpty(_address))
+            // null, empty, or less than 3 characters → invalid
+            if (string.IsNullOrWhiteSpace(_address) || _address.Trim().Length < 3)
             {
-                //checking if the user input is empty
                 return false;
             }
 
-            else
-            {
-                //if the user input is not empty, then checking the input satisfies the given validation regex
-                return Regex.IsMatch(_address, @"^(?![ -.&,_'"":?!/])(?!.*[- &_'"":]$)(?!.*[-.#@&,:?!/]{2})[a-zA-Z0-9- .#@&,_'"":.?!/]+$");
-            }
+            return Regex.IsMatch(
+                _address,
+                @"^(?![ -.&,_'"":?!/])(?!.*[- &_'"":]$)(?!.*[-.#@&,:?!/]{2})[a-zA-Z0-9\- .#@&,_'"":?!/]+$"
+            );
         }
+
 
         // Frequency validation (e.g., 1-1-1 or 1-1-1-1)
         public static bool IsValidFrequency(string frequency)

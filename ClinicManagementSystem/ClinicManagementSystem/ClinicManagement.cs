@@ -1,4 +1,5 @@
 ﻿using ClinicManagementSystem.DoctorMenu;
+using ClinicManagementSystem.Helper;
 using ClinicManagementSystem.ReceptionistMenu;
 using ClinicManagementSystem.Repositories;
 using ClinicManagementSystem.Security;
@@ -21,15 +22,18 @@ namespace ClinicManagementSystem
         #region login process method
         public static async Task LoginProcess()
         {
-            Console.WriteLine("Welcome to Clinic Management System-----");
+            ConsoleMessageHelper.WriteWithBackground("  Welcome to Clinic Management System  ",ConsoleColor.Yellow,ConsoleColor.Black);
+            Console.WriteLine();
+
 
             while (true)
             {
                 try
                 {
-                    Console.WriteLine("\n------Login------");
+                    ConsoleMessageHelper.WriteWithBackground("------Login------  ", ConsoleColor.Yellow, ConsoleColor.Black);
+
                     // Getting username and password input from the user
-                    Console.Write("Enter Username: ");
+                    ConsoleMessageHelper.WriteCommoncolor("Enter Username: ");
                     string username = Console.ReadLine();
 
                     Console.Write("Enter Password: ");
@@ -47,7 +51,8 @@ namespace ClinicManagementSystem
                     //invalid password or username
                     if (result.returnValue == -1)
                     {
-                        Console.WriteLine("Invalid Username or Password. Try again.");
+                        ConsoleMessageHelper.WriteError("Invalid Username or Password. Try again.");
+                        //Console.WriteLine("Invalid Username or Password. Try again.");
                         continue; // stay in login loop
                     }
 
@@ -99,7 +104,7 @@ namespace ClinicManagementSystem
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"An error occurred: {ex.Message}");
+                    ConsoleMessageHelper.WriteError($"An error occurred: {ex.Message}");
                 }
             }
         }

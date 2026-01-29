@@ -34,9 +34,9 @@ namespace ClinicManagementSystem.Services
             return await _doctorRepository.AddPrescriptionAsync(prescription);
         }
 
-        public async Task<List<Medicines>> GetMedicinesAsync()
+        public async Task<List<Medicines>> GetMedicinesAsync(int prescriptionId)
         {
-            return await _doctorRepository.GetMedicinesAsync();
+            return await _doctorRepository.GetMedicinesAsync(prescriptionId);
         }
 
         public async Task AddPrescriptionMedicineAsync(
@@ -55,9 +55,9 @@ namespace ClinicManagementSystem.Services
             );
         }
 
-        public async Task<List<LabTests>> GetLabTestsAsync()
+        public async Task<List<LabTests>> GetLabTestsAsync(int prescriptionId)
         {
-            return await _doctorRepository.GetLabTestsAsync();
+            return await _doctorRepository.GetLabTestsAsync(prescriptionId);
         }
 
         public async Task AddPrescriptionLabTestAsync(int prescriptionId, int labTestId)
