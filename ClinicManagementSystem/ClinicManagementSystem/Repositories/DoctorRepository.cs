@@ -81,45 +81,65 @@ namespace ClinicManagementSystem.Repositories
             return outId.Value == DBNull.Value ? 0 : Convert.ToInt32(outId.Value);
         }
 
-        public async Task<List<Medicines>> GetMedicinesAsync()
+        public async Task<List<Medicines>> GetMedicinesAsync(int prescriptionId)
         {
             var list = new List<Medicines>();
+
             using SqlConnection conn = ConnectionManager.OpenConnection(_connectionString);
             using SqlCommand cmd = new SqlCommand("sp_Medicines", conn)
-            { CommandType = CommandType.StoredProcedure };
+            {
+                CommandType = CommandType.StoredProcedure
+            };
+
+            cmd.Parameters.AddWithValue("@prescriptionId", prescriptionId);
 
             using var reader = await cmd.ExecuteReaderAsync();
+
             while (await reader.ReadAsync())
             {
                 list.Add(new Medicines
                 {
-                    MedicineId = reader.GetInt32(0),
-                    MedicineName = reader.GetString(1),
-                    Description = reader.GetString(2)
+                    MedicineId = reader.GetInt32(reader.GetOrdinal("medicineId")),
+                    MedicineName = reader.GetString(reader.GetOrdinal("medicineName")),
+                    Description = reader.IsDBNull(reader.GetOrdinal("description"))
+                        ? null
+                        : reader.GetString(reader.GetOrdinal("description"))
                 });
             }
+
             return list;
         }
 
-        public async Task<List<LabTests>> GetLabTestsAsync()
+
+        public async Task<List<LabTests>> GetLabTestsAsync(int prescriptionId)
         {
             var list = new List<LabTests>();
+
             using SqlConnection conn = ConnectionManager.OpenConnection(_connectionString);
             using SqlCommand cmd = new SqlCommand("sp_LabTests", conn)
-            { CommandType = CommandType.StoredProcedure };
+            {
+                CommandType = CommandType.StoredProcedure
+            };
 
-            using var reader = await cmd.ExecuteReaderAsync();
+            cmd.Parameters.AddWithValue("@prescriptionId", prescriptionId);
+
+            using SqlDataReader reader = await cmd.ExecuteReaderAsync();
+
             while (await reader.ReadAsync())
             {
                 list.Add(new LabTests
                 {
-                    LabTestId = reader.GetInt32(0),
-                    LabTestName = reader.GetString(1),
-                    Description = reader.GetString(2)
+                    LabTestId = reader.GetInt32(reader.GetOrdinal("labTestId")),
+                    LabTestName = reader.GetString(reader.GetOrdinal("labTestName")),
+                    Description = reader.IsDBNull(reader.GetOrdinal("description"))
+                        ? null
+                        : reader.GetString(reader.GetOrdinal("description"))
                 });
             }
+
             return list;
         }
+
 
         public async Task AddPrescriptionMedicineAsync(
             int prescriptionId, int medicineId, string dosage, string frequency, string duration)

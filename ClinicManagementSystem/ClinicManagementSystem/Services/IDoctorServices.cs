@@ -11,17 +11,11 @@ namespace ClinicManagementSystem.Services
     {
         Task<List<Appointment>> GetTodayAppointmentsAsync();
         Task<int> AddPrescriptionAsync(Prescription prescription);
-        Task<List<Medicines>> GetMedicinesAsync();
-        Task AddPrescriptionMedicineAsync(
-            int prescriptionId,
-            int medicineId,
-            string dosage,
-            string frequency,
-            string duration
-        );
+        Task<List<Medicines>> GetMedicinesAsync(int prescriptionId);
+        Task AddPrescriptionMedicineAsync(int prescriptionId,int medicineId,string dosage,string frequency,string duration);
 
         // lab tests
-        Task<List<LabTests>> GetLabTestsAsync();
+        Task<List<LabTests>> GetLabTestsAsync(int prescriptionId);
         Task AddPrescriptionLabTestAsync(
             int prescriptionId,
             int labTestId

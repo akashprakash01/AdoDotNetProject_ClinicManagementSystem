@@ -11,8 +11,8 @@ namespace ClinicManagementSystem.Repositories
     {
         Task<List<Appointment>> GetTodayAppointmentsAsync(int doctorId);
         Task<int> AddPrescriptionAsync(Prescription prescription);
-        Task<List<Medicines>> GetMedicinesAsync();
-        Task<List<LabTests>> GetLabTestsAsync();
+        public Task<List<Medicines>> GetMedicinesAsync(int prescriptionId);
+        Task<List<LabTests>> GetLabTestsAsync(int prescriptionId);
         Task AddPrescriptionMedicineAsync(int prescriptionId, int medicineId,
                                           string dosage, string frequency, string duration);
         Task AddPrescriptionLabTestAsync(int prescriptionId, int labTestId);
