@@ -605,7 +605,7 @@ namespace ClinicManagementSystem.ReceptionistMenu
             while (true)
             {
                 Console.WriteLine("-------Receptionist  Menu --------");
-                Console.WriteLine("1. Register Appointment");
+                Console.WriteLine("1. Register Patient");
                 Console.WriteLine("2. Book Appointment");
                 Console.WriteLine("3. Update Patient Details");
                 Console.WriteLine("4. Logout");
